@@ -82,21 +82,21 @@ namespace
     {
         switch (type)
         {
-            case PvPLife::ActivityType::Skirmish: return "Skirmish";
-            case PvPLife::ActivityType::Duel: return "Duel";
-            case PvPLife::ActivityType::ForTheHorde: return "ForTheHorde";
-            case PvPLife::ActivityType::ForTheAlliance: return "ForTheAlliance";
+            case PvPLife::ActivityType::Skirmish: return "遭遇战";
+            case PvPLife::ActivityType::Duel: return "决斗";
+            case PvPLife::ActivityType::ForTheHorde: return "为了部落";
+            case PvPLife::ActivityType::ForTheAlliance: return "为了联盟";
         }
-        return "Unknown";
+        return "未知";
     }
 
     char const* TeamName(PvPLife::TeamSide team)
     {
         switch (team)
         {
-            case PvPLife::TeamSide::Alliance: return "Alliance";
-            case PvPLife::TeamSide::Horde: return "Horde";
-            default: return "Any";
+            case PvPLife::TeamSide::Alliance: return "联盟";
+            case PvPLife::TeamSide::Horde: return "部落";
+            default: return "任意";
         }
     }
 
@@ -702,8 +702,8 @@ namespace PvPLife
                     zone.Name, attackers.size(), attackerNeed, requiredAttackers,
                     defenders.size(), defenderNeed, requiredDefenders);
             if (handler)
-                handler->PSendSysMessage("PvPLife: not enough eligible bots for {} "
-                    "(A {}/{} required {}, D {}/{} required {}).",
+                handler->PSendSysMessage("PvPLife：{} 可用的合格机器人不足"
+                    "（进攻 {}/{}，需要 {}；防守 {}/{}，需要 {}）。",
                     zone.Name, attackers.size(), attackerNeed, requiredAttackers,
                     defenders.size(), defenderNeed, requiredDefenders);
             return false;
@@ -823,13 +823,13 @@ namespace PvPLife
         if (zone.BotChat && _botChatEnable)
             ScheduleEventChat(_activeEvents.back());
 
-        std::string label = std::string(TypeName(zone.Type)) + " at " + zone.Name;
+        std::string label = std::string("【") + TypeName(zone.Type) + "】" + zone.Name;
         LOG_INFO("module", "[PvPLife] START #{} {} attackers={} defenders={} duration={}m",
             event.EventId, label, attackers.size(), defenders.size(), (event.EndsAt - event.StartedAt) / MINUTE);
         if (_announce)
-            Announce("[World PvP] " + label);
+            Announce("[世界 PvP] " + label);
         if (handler)
-            handler->PSendSysMessage("PvPLife: started #{} {} ({} + {} bots).",
+            handler->PSendSysMessage("PvPLife：已开始 #{} {}（进攻 {} + 防守 {} 个机器人）。",
                 event.EventId, label, attackers.size(), defenders.size());
         return true;
     }
@@ -1493,18 +1493,18 @@ namespace PvPLife
         uint32 startupTarget = _startupDelaySeconds * IN_MILLISECONDS;
         uint32 startupLeft = _startupElapsedMs < startupTarget ?
             (startupTarget - _startupElapsedMs + 999) / 1000 : 0;
-        handler->PSendSysMessage("PvPLife: enabled={} database={} startup={}s active={} moves={} duels={} chat={}",
-            _enable ? 1 : 0, _databaseReady ? "ready" : "missing", startupLeft,
+        handler->PSendSysMessage("PvPLife 世界 PvP：启用={} 数据库={} 启动倒计时={}秒 进行中={} 移动队列={} 决斗队列={} 聊天队列={}",
+            _enable ? 1 : 0, _databaseReady ? "就绪" : "缺失", startupLeft,
             _activeEvents.size(), _moveQueue.size(), _duelQueue.size(), _chatQueue.size());
         handler->PSendSysMessage(
-            "Bots: prefix='{}' respectActivity={} skipGrouped={} partialTeams={} minimumPerSide={}",
+            "机器人：账号前缀='{}' 尊重玩家活动={} 跳过组队机器人={} 允许残缺队伍={} 每方最少={}",
             _botAccountPrefix, _respectPlayerbotActivity ? 1 : 0, _skipGroupedBots ? 1 : 0,
             _allowPartialTeams ? 1 : 0, _minimumBotsPerSide);
         uint32 now = GameTimeSeconds();
         for (ActiveEvent const& e : _activeEvents)
         {
             uint32 left = e.EndsAt > now ? e.EndsAt - now : 0;
-            handler->PSendSysMessage("#{} {} [{}] lvl {}-{} bots={} eta={}m",
+            handler->PSendSysMessage("#{} {} [{}] 等级 {}-{} 机器人={} 剩余={}分",
                 e.EventId, e.EventZone.Name, TypeName(e.EventZone.Type), e.EventZone.MinLevel, e.EventZone.MaxLevel,
                 e.Members.size(), left / MINUTE);
         }
@@ -1512,13 +1512,13 @@ namespace PvPLife
 
     void Manager::PrintHelp(ChatHandler* handler) const
     {
-        handler->PSendSysMessage("PvPLife commands:");
+        handler->PSendSysMessage("PvPLife 命令：");
         handler->PSendSysMessage(".pvplife status");
         handler->PSendSysMessage(".pvplife start <zone>");
         handler->PSendSysMessage(".pvplife stop <id|all>");
         handler->PSendSysMessage(".pvplife zone list");
         handler->PSendSysMessage(".pvplife zone create <name> <skirmish|duel|forthehorde|forthealliance> <attacker> <defender> <minLvl> <maxLvl>");
-        handler->PSendSysMessage(".pvplife zone rally <name> | target <name>   (saves GM position)");
+        handler->PSendSysMessage(".pvplife zone rally <name> | target <name>   （保存 GM 当前位置）");
         handler->PSendSysMessage(".pvplife zone counts <name> <attMin> <attMax> <defMin> <defMax>");
         handler->PSendSysMessage(".pvplife zone duration <name> <minM> <maxM>");
         handler->PSendSysMessage(".pvplife zone weight <name> <weight> | cooldown <name> <seconds>");
@@ -1538,14 +1538,14 @@ namespace PvPLife
             QueryResult result = WorldDatabase.Query(ZoneSelectSql("ORDER BY activity_type,name").c_str());
             if (!result)
             {
-                handler->PSendSysMessage("PvPLife: no zones configured.");
+                handler->PSendSysMessage("PvPLife：没有配置任何区域。");
                 return true;
             }
             do
             {
                 Zone z = ReadZone(result->Fetch());
                 ApplyZoneConfig(z);
-                handler->PSendSysMessage("#{} {} [{}] en={} {}->{} lvl={}-{} population={}-{} ratio={}-{} / {}-{} cd={} challenge={} chat={}",
+                handler->PSendSysMessage("#{} {} [{}] 启用={} {}->{} 等级={}-{} 人口={}-{} 攻守={}-{} / {}-{} 冷却={} 玩家挑战={} 机器人聊天={}",
                     z.Id, z.Name, TypeName(z.Type), z.Enabled ? 1 : 0, TeamName(z.AttackerTeam), TeamName(z.DefenderTeam),
                     z.MinLevel, z.MaxLevel, z.PopulationMin, z.PopulationMax,
                     z.AttackersMin, z.AttackersMax, z.DefendersMin, z.DefendersMax,
@@ -1557,20 +1557,20 @@ namespace PvPLife
         {
             if (args.size() < 8)
             {
-                handler->PSendSysMessage("Syntax: .pvplife zone create <name> <type> <attacker> <defender> <minLvl> <maxLvl>");
+                handler->PSendSysMessage("用法：.pvplife zone create <name> <type> <attacker> <defender> <minLvl> <maxLvl>");
                 return true;
             }
             Player* gm = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr;
             if (!gm)
             {
-                handler->PSendSysMessage("This command needs an in-game GM position.");
+                handler->PSendSysMessage("此命令需要以 GM 身份在游戏内、站在目标位置执行。");
                 return true;
             }
             ActivityType type;
             TeamSide attacker, defender;
             if (!ParseType(args[3], type) || !ParseTeam(args[4], attacker) || !ParseTeam(args[5], defender))
             {
-                handler->PSendSysMessage("Bad type/team value.");
+                handler->PSendSysMessage("类型或阵营取值无效。");
                 return true;
             }
             std::string name = args[2];
@@ -1585,7 +1585,7 @@ namespace PvPLife
                 name, static_cast<uint32>(type), static_cast<uint32>(attacker), static_cast<uint32>(defender), minLevel, maxLevel,
                 gm->GetMapId(), gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(), gm->GetOrientation(),
                 gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(), gm->GetOrientation());
-            handler->PSendSysMessage("PvPLife: created/updated {}. Set rally and target positions next.", args[2]);
+            handler->PSendSysMessage("PvPLife：已创建/更新 {}。接下来请设置集结点（rally）与目标点（target）。", args[2]);
             return true;
         }
         if ((action == "rally" || action == "target") && args.size() >= 3)
@@ -1593,7 +1593,7 @@ namespace PvPLife
             Player* gm = handler->GetSession() ? handler->GetSession()->GetPlayer() : nullptr;
             if (!gm)
             {
-                handler->PSendSysMessage("This command needs an in-game GM position.");
+                handler->PSendSysMessage("此命令需要以 GM 身份在游戏内、站在目标位置执行。");
                 return true;
             }
             std::string name = args[2];
@@ -1608,7 +1608,7 @@ namespace PvPLife
                 WorldDatabase.Execute("UPDATE pvp_life_zone SET map_id={},target_x={},target_y={},target_z={},target_o={} WHERE name='{}'",
                     gm->GetMapId(), gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(), gm->GetOrientation(), name);
             }
-            handler->PSendSysMessage("PvPLife: saved {} point for {}.", action, args[2]);
+            handler->PSendSysMessage("PvPLife：已为 {} 保存 {} 坐标。", args[2], action);
             return true;
         }
         if (action == "counts" && args.size() >= 7)
@@ -1667,13 +1667,13 @@ namespace PvPLife
         {
             if (!_enable)
             {
-                handler->PSendSysMessage("PvPLife: disabled. Enable PvPLife.Enable and reload the configuration first.");
+                handler->PSendSysMessage("PvPLife：当前已停用。请先把 PvPLife.Enable 设为 1 并重新加载配置。");
                 return true;
             }
             Zone zone;
             if (!LoadZoneByName(args[1], zone))
             {
-                handler->PSendSysMessage("PvPLife: zone '{}' not found.", args[1]);
+                handler->PSendSysMessage("PvPLife：找不到区域 '{}'。", args[1]);
                 return true;
             }
             StartZone(zone, handler, true);
@@ -1689,7 +1689,7 @@ namespace PvPLife
                 _moveQueue.clear();
                 _duelQueue.clear();
                 _chatQueue.clear();
-                handler->PSendSysMessage("PvPLife: all activities stopped.");
+                handler->PSendSysMessage("PvPLife：所有活动已停止。");
                 return true;
             }
             uint64 id = std::stoull(args[1]);
@@ -1709,7 +1709,7 @@ namespace PvPLife
             _moveQueue.erase(std::remove_if(_moveQueue.begin(), _moveQueue.end(), [id](MoveStep const& s) { return s.EventId == id; }), _moveQueue.end());
             _duelQueue.erase(std::remove_if(_duelQueue.begin(), _duelQueue.end(), [id](DuelStep const& s) { return s.EventId == id; }), _duelQueue.end());
             _chatQueue.erase(std::remove_if(_chatQueue.begin(), _chatQueue.end(), [id](ChatStep const& s) { return s.EventId == id; }), _chatQueue.end());
-            handler->PSendSysMessage("PvPLife: {} #{}.", found ? "stopped" : "did not find", id);
+            handler->PSendSysMessage("PvPLife：活动 #{} {}。", id, found ? "已停止" : "未找到");
             return true;
         }
         PrintHelp(handler);

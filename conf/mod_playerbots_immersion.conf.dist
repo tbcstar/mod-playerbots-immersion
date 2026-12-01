@@ -1,67 +1,67 @@
 ###################################################################################################
-# CITY LIFE - cities, duels and world PvP
+# 城市生活（CITY LIFE）—— 城市居民、决斗与世界 PvP
 ###################################################################################################
-# One module, one configuration file: mod_playerbots_city_life.conf.
-# Existing CityLife.* and PvPLife.* option names are retained; PvP Life and Fishing Life
-# default OFF in this continuation. Custom city life (including the legendary residents) stays ON.
-# Coordinates, faction data, hotspot weights and chat lines remain in the WORLD database.
-# Use tools/merge_life_config.py to carry your personal settings over from the former two files.
-#
-# Contents:
-#   01  Component switches
-#   02  City population, bot selection, time scaling and behaviour
-#   03  Cities and towns - one Enable and Population pair per location
-#   04  PvP bot selection and movement
-#   05  Duel zones and real-player challenges
-#   07  World-PvP locations
-#   08  For the Horde / For the Alliance
-#   09  Bot chat and PvP strategies
-#   10  Custom city characters, training and social interactions
-#   11  Fishing Life - waterfront locations and dedicated fishing populations
-#
-# Enable: 1 = on, 0 = off. A configured Enable value takes precedence over the database flag.
-# Normal populations borrow online bots; Custom and Fishing Life have separate CreateMissing settings.
-# Optional city additions are opt-in. Custom city life defaults ON; Fishing Life defaults OFF
-# within the shared city cap.
-# Apply the two *_locations.sql additive files once before enabling their new locations.
-# After editing this file, use .reload config or restart worldserver.
-# .citylife reload reloads database hubs/spots only; it does not reread this file.
+# 一个模块一个配置文件；原名 CityLife.* / PvPLife.* 的选项全部保留。
+# 本版延续上游：PvP Life 与 Fishing Life 默认关闭，自定义城市生活（含传奇居民）默认开启。
+# 坐标、阵营数据、热点权重与聊天文本仍存放在 WORLD 数据库里。
+# 从旧的两个配置文件迁移个人设置，用 tools/merge_life_config.py。
+# 用 tools/merge_life_config.py 把你在原两个文件里的个人设置搬过来。
+# 目录：
+#   01  组件总开关
+#   02  城市人口、机器人挑选、时间缩放与行为
+#   03  城市与城镇——每个地点一对 Enable / Population
+#   04  PvP 机器人挑选与移动
+#   05  决斗区与真人玩家挑战
+#   07  世界 PvP 地点
+#   08  为了部落 / 为了联盟
+#   09  机器人聊天与 PvP 策略
+#   10  自定义城市角色、训练与社交互动
+#   11  钓鱼人生——水边地点与专用钓鱼机器人
+#   11  钓鱼生活 - 水边地点与专职钓鱼人口
+# Enable：1 = 开，0 = 关。配置文件里写下的 Enable 优先于数据库开关。
+# 普通居民借用在线机器人；自定义与钓鱼人生有各自的 CreateMissing 设置。
+# 可选城市默认不启。自定义城市生活默认开，钓鱼人生默认关，二者共用城市人口上限。
+# 启用新增地点前，先各自应用一次 *_locations.sql 增量文件。
+# 改完本文件请用 .reload config 或重启 worldserver；
+# .citylife reload 只重载数据库里的据点与停留点，不会重读本文件。
+# 改完本文件后，用 .reload config 或重启 worldserver。
+# .citylife reload 只重读数据库里的据点/停留点，不会重读本文件。
 
 [worldserver]
 
 ###################################################################################################
-# 01 - COMPONENT SWITCHES
+# 01 - 组件总开关
 ###################################################################################################
-# CityLife.Enable controls the shared scheduler for residents, Custom and Fishing Life.
-# PvPLife.Enable independently controls all duel, world-PvP and faction-campaign activity.
+# CityLife.Enable 控制居民、自定义与钓鱼人生共用的调度器。
+# PvPLife.Enable 独立控制所有决斗、世界 PvP 与阵营战役活动。
 
 CityLife.Enable = 1
 PvPLife.Enable = 0
 
 ###################################################################################################
-# 02 - CITY POPULATION AND GENERAL BEHAVIOUR
+# 02 - 城市人口与通用行为
 ###################################################################################################
 
-# Startup and diagnostics
+# 启动与诊断
 
-# Verbose population and movement logs.
+# 详细的人口与移动日志。
 CityLife.Debug = 0
 
-# Wait for random playerbots to log in before reserving city residents.
+# 预留城市居民前，先等随机机器人登录。
 CityLife.StartupDelaySeconds = 90
 
-# Population/behaviour manager interval. Lower values react faster but cost more CPU.
+# 人口/行为管理器的间隔。数值越小反应越快，但更吃 CPU。
 CityLife.TickSeconds = 10
 
-# Bot selection and release
+# 机器人挑选与释放
 
-# Read the random-bot account prefix and login delay from mod-playerbots.
+# 从 mod-playerbots 读取随机机器人的账号前缀与登录延迟。
 CityLife.Bots.UsePlayerbotConfig = 1
 
-# "auto" uses Playerbots.RandomBotAccountPrefix.
+# "auto" 使用 Playerbots.RandomBotAccountPrefix。
 CityLife.Bots.AccountPrefix = "auto"
 
-# Optional account-id range. 0/0 disables range filtering.
+# 可选的账号 ID 范围。0/0 表示不按范围过滤。
 CityLife.Bots.AccountMin = 0
 
 CityLife.Bots.AccountMax = 0
@@ -70,49 +70,49 @@ CityLife.Bots.QueryLimit = 500
 
 CityLife.Bots.SkipGrouped = 1
 
-# Keep disabled for normal random-playerbot installations. BotActiveAlone may otherwise reject most bots.
-# This bypass applies only to city residents.
+# 常规随机机器人环境请保持 0：否则 BotActiveAlone 可能拒掉大部分机器人。
+# 这个豁免只作用于城市居民。
 CityLife.Bots.RespectPlayerbotActivity = 0
 
-# Return released residents to the position from which City Life borrowed them.
+# 释放居民时，把它们送回城市生活借用时的原位置。
 CityLife.Bots.ReturnWhenReleased = 1
 
-# Population safety limits and online-bot planning
+# 人口安全上限与在线机器人规划
 
-# Required online bots >= Life reservations + simultaneous dungeon/BG bot slots + spare bots.
-# Budget Life bots as unavailable: residents disable normal BG/LFG joining. Manual recruitment
-# can release their Life assignment.
-# With Custom + Fishing defaults, targets are morning 286 / day 300 / evening 300 / night 205.
-# Optional city additions default OFF; 16 Custom + 46 Fishing slots default ON.
-# Normal residents + Custom roles + Fishing Life share the 300 cap below;
-# PvP is separate and can request up to 140 more, so budget up to 440 Life bots automatically.
-# This is a default planning peak, not a universal cap: changed settings or GM starts can exceed it.
-# Examples at that peak: 500 online -> 60 free; 1,000 -> 560 free; 2,000 -> 1,560 free.
-# Use 1,000 ONLINE bots as an illustrative budget for the current profile; 2,000 leaves more room
-# to enable additional locations. These are population examples, not measured server requirements.
-# With all city hubs, default Custom and Fishing at full scaling, the request is 594.
-# If MaxTotal is at least 594, plus unchanged PvP demand of 140, budget 734 Life bots / 1,266 free at 2,000.
-# Adjust for concurrent demand and server capacity; if the pool varies, plan against MinRandomBots,
-# not MaxRandomBots or offline characters. Include extra Custom/Fishing-managed online bots in the total.
-# No minimum free pool is enforced here; CreateMissing.MaxBots is separate from Playerbots online limits.
-# Especially with leveling bots, keep free bots in EACH faction/BG level bracket and enough eligible
-# level-80 tanks, healers and damage dealers for heroic dungeons (RHC). Low-level bots cannot fill them.
-# One 5-player dungeon with one real player needs 4 eligible bots; BGs need slots on both teams.
-# If too few eligible bots remain, lower hub populations/PvP demand or increase the Playerbots online pool.
+# 必需的在线机器人 = 人生预留 + 同时进行的副本/战场机器人配额 + 余量。
+# 把人生机器人算作不可用：居民会占掉普通的战场/随机副本名额，手动招募可以释放它们。
+# 才可以释放它们的「生活」归属。
+# 自定义 + 钓鱼默认开启时，目标为：上午 286 / 白天 300 / 傍晚 300 / 夜间 205。
+# 可选城市默认关闭；16 个自定义 + 46 个钓鱼位置默认开启。
+# 普通居民 + 自定义角色 + 钓鱼人生共用下面的 300 上限；
+# PvP 独立计算、最多再要 140，因此人生机器人按最多 440 规划即可。
+# 这是默认规划峰值，不是硬上限：改动设置或 GM 手动开启都可能超过它。
+# 该峰值下的示例：在线 500 → 空闲 60；1,000 → 空闲 560；2,000 → 空闲 1,560。
+# 以 1,000 个在线机器人作为当前配置的示意预算；2,000 会留出更多余量
+# 去启用更多地点。这些是人口示例，不是实测的服务器需求。
+# 所有城市据点、默认自定义与钓鱼全部按满倍率算时，需要 594。
+# 若 MaxTotal 至少 594，加上不变的 PvP 需求 140，2000 人时应预算 734 个生活机器人 / 1,266 个空闲机器人。
+# 按并发需求与服务器容量调整；若机器人池会变动，按 MinRandomBots 规划，
+# 这里不强制最小空闲池；CreateMissing.MaxBots 与 Playerbots 的在线上限是两回事。
+# 这里不强制最低空闲池；CreateMissing.MaxBots 与 Playerbots 的在线上限是两回事。
+# 尤其是带练级机器人时，每个阵营/战场等级段都要留空闲机器人，并备足 80 级能打英雄副本的
+# 坦克、治疗与输出（随机英雄副本）。低等级机器人补不上这些位置。
+# 一个 5 人副本带 1 个真人玩家需要 4 个合格机器人；战场两边都要名额。
+# 合格机器人不够时，请下调据点人口/PvP 需求，或扩大 Playerbots 的在线池。
 
-# Global safety cap after per-hub settings and time multipliers are applied.
-# Higher-priority hubs from city_life_hub are filled first when this limit is reached.
+# 逐据点设置与时间倍率都算完之后的总安全上限。
+# 达到上限时，优先填 city_life_hub 里优先级更高的据点。
 CityLife.Population.MaxTotal = 300
 
-# Gradual arrivals/departures prevent visible mass teleports and reduce update spikes.
+# 逐步进场/离场可以避免可见的集体传送，也能削掉更新尖峰。
 CityLife.Population.MaxChangesPerTick = 3
 
-# Time-of-day scaling
+# 按一天时段缩放
 
 CityLife.Time.Enable = 1
 
-# Morning 06:00-11:59, day 12:00-17:59, evening 18:00-23:59, night 00:00-05:59.
-# 100 means the full configured hub population.
+# 上午 06:00-11:59、白天 12:00-17:59、傍晚 18:00-23:59、夜间 00:00-05:59。
+# 100 表示据点配置的满人口。
 CityLife.Time.MorningMultiplierPct = 60
 
 CityLife.Time.DayMultiplierPct = 80
@@ -121,17 +121,17 @@ CityLife.Time.EveningMultiplierPct = 100
 
 CityLife.Time.NightMultiplierPct = 25
 
-# Resident movement and social behaviour
+# 居民移动与社交行为
 
-# Move residents between the hub's AH/bank/mail/flight/square spots occasionally.
+# 偶尔让居民在据点的拍卖行/银行/邮箱/飞行点/广场等停留点之间走动。
 CityLife.Behaviour.Relocate = 1
 
 CityLife.Behaviour.RelocateMinSeconds = 180
 
 CityLife.Behaviour.RelocateMaxSeconds = 600
 
-# Drift-recovery distance in yards after arrival; normal relocation is never a leash violation.
-# Recovery uses a validated walking path, not a teleport. Combat is never interrupted.
+# 抵达后允许的偏移距离（码）；正常走动永远不会被当成拉离违规。
+# 召回走的是校验过的步行路径，不是传送；战斗绝不会被打断。
 CityLife.Behaviour.LeashRadius = 35
 
 CityLife.Behaviour.Emotes = 1
@@ -142,67 +142,66 @@ CityLife.Behaviour.EmoteMinSeconds = 120
 
 CityLife.Behaviour.EmoteMaxSeconds = 360
 
-# Percentage of residents that walk between spots instead of running. The choice is stable per bot:
-# 85 means most walk and a few hurry. 100 makes every resident walk; 0 makes them all run.
+# 在两个停留点之间用走而不是跑的居民比例。每个机器人的选择是固定的：
+# 85 表示多数走、少数赶；100 全部走；0 全部跑。
 CityLife.Behaviour.WalkChancePct = 85
 
-# Give AH and bank spots in the listed hubs more residents than other hotspots.
-# 250 means 2.5 times their normal database weight.
+# 让列出的据点的拍卖行与银行停留点拿到比其他热点更多的居民。
+# 250 表示是数据库正常权重的 2.5 倍。
 CityLife.Behaviour.ServiceSpotWeightMultiplierPct = 250
 
-# Percentage of residents initially assigned to those service spots that remain stationary.
-# They may still emote and defend themselves if attacked.
+# 分配到这些服务停留点的居民中，保持原地站立的比例。
+# 它们仍会做表情，被打时也会自卫。
 CityLife.Behaviour.StaticServiceChancePct = 80
 
 CityLife.Behaviour.StaticServiceHubs = "Stormwind,Orgrimmar"
 
 CityLife.Behaviour.StaticServiceCategories = "auction,bank"
 
-# A stationary resident at those service spots works a shift there, then goes on a round through
-# the city like the others (minutes, picked at random between the two). 0 for both = the whole stay.
+# 这些服务停留点的居民先上一班岗，然后和别的居民一样去城里转一圈（分钟，二者间随机）。
+# 两个都设 0 表示整段停留都站着。
 CityLife.Behaviour.ServiceShiftMinMinutes = 20
 CityLife.Behaviour.ServiceShiftMaxMinutes = 60
 
-# Residents at the inn sit down for their stay; on the main square this percentage, halved, sits
-# down now and then instead of an emote. They stand up when they walk on. Each new errand is at a
-# spot of another kind (bank, mail, square, quest givers ...) when the city has one.
+# 客栈里的居民会坐下度过停留时间；广场上则按这个比例（减半）偶尔坐下代替做表情。
+# 继续走动时会站起来。每个新差事都尽量换一类停留点（银行、邮箱、广场、任务发布者……）。
 CityLife.Behaviour.SitChancePct = 60
 
-# Resident strategies
+# 居民策略
 
-# City bots stay defensive if attacked but do not grind, travel or wander away on their own.
-# City Life suppresses competing non-combat movement (including stay's return action) while reserved.
+# 城市机器人被打时保持防御，但不会自己刷怪、远行或乱逛。
+# 被预留期间，城市生活会压制其它非战斗移动（包括 stay 的返回动作）。
 CityLife.Strategies.NonCombat = "+stay,-follow,-passive,-grind,-rpg,-travel,-duel,-pvp"
 
 
-# Human behavior - ordinary City Life residents (iCore's City Life, 27 October 2026)
-# Requires CityLife.Enable. Each feature has its own switch and cooldown.
-# Only open-world, out-of-combat bots near a real player are eligible.
-# Custom/Fishing/PvP participants, grouped bots and human-controlled bots are excluded.
-# No movement generators, navigation paths or combat targets are changed.
-# See docs/HUMAN_BEHAVIOR.md for limits and an in-game verification checklist.
+# 人类行为——普通城市生活居民（iCore 的城市生活，2026-10-27）
+# 需要 CityLife.Enable。每个特性都有独立开关与冷却。
+# 只有野外、脱战、且靠近真人玩家的机器人符合条件。
+# 自定义/钓鱼/PvP 参与者、组队机器人与真人控制的角色都不参与。
+# 不改变任何移动生成器、寻路路径或战斗目标。
+# 限制与游戏内验证清单见 docs/HUMAN_BEHAVIOR.md。
 
 CityLife.HumanBehavior.Enable = 1
 
-# Rare checks use a bounded rotating batch; active cosmetic cleanup runs separately.
+# 稀有检查使用有上限的轮转批次；主动的外观整理另行执行。
 CityLife.HumanBehavior.CheckIntervalSeconds = 10
 
 CityLife.HumanBehavior.MaxBotsPerCheck = 32
 
-# Required nearby real-player observer distance in yards.
+# 要求附近真人玩家观察者的距离（码）。
 CityLife.HumanBehavior.ObserverRange = 60
 
-# Minimum uninterrupted idle time before idle-only behaviors can start.
+# 只有空闲行为开始前的最小连续空闲时间。
 CityLife.HumanBehavior.IdleSeconds = 15
 
-# Unsupported safely on the current spline API. Both remain disabled even if set to 1;
-# enabling either only logs a warning. There is no movement-interrupting fallback.
+# 当前 spline API 下无法安全支持。即使设为 1 也保持关闭；
+# 打开只会写一条警告，没有打断移动的替代方案。
 CityLife.HumanBehavior.RandomJump.Enable = 0
 
 CityLife.HumanBehavior.RandomStrafe.Enable = 0
 
-# Real inspect request without selection/combat-target changes or visible animation.
-# Range is in yards and cannot exceed the core's inspect distance.
+# 真实的观察请求，不改变选中目标、战斗目标，也不播可见动作。
+# 距离单位为码，且不能超过核心的观察距离。
 CityLife.HumanBehavior.Inspect.Enable = 1
 
 CityLife.HumanBehavior.Inspect.ChancePct = 15
@@ -213,7 +212,7 @@ CityLife.HumanBehavior.Inspect.MaxSeconds = 300
 
 CityLife.HumanBehavior.Inspect.Range = 20
 
-# Cosmetic weapon draw/sheath. Charged temporary weapon enchants are protected.
+# 外观性的拔刀/收刀。带充能的临时武器附魔会被保护。
 CityLife.HumanBehavior.WeaponSheath.Enable = 1
 
 CityLife.HumanBehavior.WeaponSheath.ChancePct = 10
@@ -222,9 +221,9 @@ CityLife.HumanBehavior.WeaponSheath.MinSeconds = 120
 
 CityLife.HumanBehavior.WeaponSheath.MaxSeconds = 300
 
-# Opt-in: ordinary idle city residents only. Actual sitting can make the first incoming
-# melee hit critically strike; a later combat wake cannot undo that hit calculation.
-# The bot AI can stand up earlier. Food/drink and scheduled movement take priority.
+# 可选：仅普通空闲城市居民。真的坐下会让第一次命中你的近战攻击
+# 必定暴击；之后的战斗唤醒无法撤销那次命中结算。
+# 机器人 AI 可以提前站起。吃喝与既定移动优先。
 CityLife.HumanBehavior.Sit.Enable = 0
 
 CityLife.HumanBehavior.Sit.ChancePct = 10
@@ -237,9 +236,9 @@ CityLife.HumanBehavior.Sit.DurationMinSeconds = 8
 
 CityLife.HumanBehavior.Sit.DurationMaxSeconds = 20
 
-# Opt-in pending in-game verification; ordinary idle city residents only.
-# Uses a known, owned cosmetic MINIPET spell without occupying the bot's normal spell slot.
-# No pets are granted, and Hunter/Warlock combat pets are never summoned or dismissed.
+# 可选，待游戏内验证；仅普通空闲城市居民。
+# 使用已知的、自有职业外观小宠物法术，不占机器人正常法术位。
+# 不会授予任何宠物，猎人与术士的战斗宠物也绝不会被召唤或解散。
 CityLife.HumanBehavior.Companion.Enable = 0
 
 CityLife.HumanBehavior.Companion.ChancePct = 10
@@ -255,14 +254,14 @@ CityLife.HumanBehavior.Companion.DurationMaxSeconds = 180
 
 
 ###################################################################################################
-# 03 - CITIES AND TOWNS
+# 03 - 城市与城镇
 ###################################################################################################
-# Each block controls city residents only.
-# Existing populations are unchanged. New towns are disabled until you enable them.
-# Every hub also accepts TimeScaling and ResidenceSeconds, as demonstrated by Wintergrasp.
-# Duskwood residents use the Darkshire hub. The Horde counterpart to Valiance Keep is Warsong Hold.
+# 每个块只管城市居民。
+# 现有人口不变。新城镇在你启用之前是关闭的。
+# 每个据点也接受 TimeScaling 与 ResidenceSeconds，Wintergrasp 就是示例。
+# 暮色森林的居民用 Darkshire 据点；Valiance Keep 的部落对应据点是 Warsong Hold。
 
-# --- Faction capitals ---
+# --- 阵营主城 ---
 
 # Stormwind
 CityLife.Hub.Stormwind.Enable = 1
@@ -296,7 +295,7 @@ CityLife.Hub.Exodar.Population = 5
 CityLife.Hub.Silvermoon.Enable = 1
 CityLife.Hub.Silvermoon.Population = 8
 
-# --- Shared expansion capitals ---
+# --- 资料片共用主城 ---
 
 # Shattrath
 CityLife.Hub.Shattrath.Enable = 1
@@ -306,7 +305,7 @@ CityLife.Hub.Shattrath.Population = 20
 CityLife.Hub.Dalaran.Enable = 1
 CityLife.Hub.Dalaran.Population = 25
 
-# --- Eastern Kingdoms towns ---
+# --- 东部王国城镇 ---
 
 # Goldshire
 CityLife.Hub.Goldshire.Enable = 1
@@ -320,7 +319,7 @@ CityLife.Hub.BootyBay.Population = 10
 CityLife.Hub.Darkshire.Enable = 1
 CityLife.Hub.Darkshire.Population = 8
 
-# Rebel Camp / Stranglethorn Vale
+# 反抗军营 / 荆棘谷
 CityLife.Hub.RebelCamp.Enable = 1
 CityLife.Hub.RebelCamp.Population = 6
 
@@ -348,7 +347,7 @@ CityLife.Hub.Stonard.Population = 6
 CityLife.Hub.LightsHopeChapel.Enable = 0
 CityLife.Hub.LightsHopeChapel.Population = 6
 
-# --- Kalimdor towns ---
+# --- 卡利姆多城镇 ---
 
 # Gadgetzan
 CityLife.Hub.Gadgetzan.Enable = 1
@@ -386,7 +385,7 @@ CityLife.Hub.Everlook.Population = 6
 CityLife.Hub.CenarionHold.Enable = 0
 CityLife.Hub.CenarionHold.Population = 6
 
-# --- Outland towns ---
+# --- 外域城镇 ---
 
 # HonorHold
 CityLife.Hub.HonorHold.Enable = 1
@@ -396,17 +395,17 @@ CityLife.Hub.HonorHold.Population = 6
 CityLife.Hub.Thrallmar.Enable = 1
 CityLife.Hub.Thrallmar.Population = 6
 
-# --- Northrend towns ---
+# --- 诺森德城镇 ---
 
-# Valiance Keep / Alliance
+# 瓦加德要塞 / 联盟
 CityLife.Hub.ValianceKeep.Enable = 1
 CityLife.Hub.ValianceKeep.Population = 10
 
-# Warsong Hold / Horde
+# 战歌要塞 / 部落
 CityLife.Hub.WarsongHold.Enable = 1
 CityLife.Hub.WarsongHold.Population = 10
 
-# --- Wintergrasp faction camps ---
+# --- 冬拥湖阵营营地 ---
 
 # WintergraspAlliance
 CityLife.Hub.WintergraspAlliance.Enable = 1
@@ -422,60 +421,60 @@ CityLife.Hub.WintergraspHorde.ResidenceSeconds = 10800
 
 
 ###################################################################################################
-# 05 - PVP BOT SELECTION AND MOVEMENT
+# 05 - PvP 机器人挑选与移动
 ###################################################################################################
-# PvP settings use the same file and keep their original PvPLife.* names.
-# PvPLife.Enable in section 01 is OFF by default in this continuation; set it to 1 to enable PvP.
+# PvP 设置与上面同文件，并保留原来的 PvPLife.* 名称。
+# 第 01 节的 PvPLife.Enable 在本版默认关闭，改成 1 才启用 PvP。
 
-# Verbose server log output.
+# 详细服务器日志输出。
 PvPLife.Debug = 0
 
-# Server-wide system messages when activities start/end.
-# Recommended OFF for a more natural/player-like world.
+# 活动开始/结束时发全服系统消息。
+# 想让世界更自然、更像玩家，建议保持关闭。
 PvPLife.Announce = 0
 
-# Delay after worldserver startup before the module becomes active.
+# worldserver 启动后延迟多久本模块才生效。
 PvPLife.StartupDelaySeconds = 90
 
-# Manager logic interval.
+# 管理器逻辑间隔。
 PvPLife.TickSeconds = 20
 
-# Read the random-bot account prefix from mod-playerbots when possible.
+# 尽量从 mod-playerbots 读取随机机器人账号前缀。
 PvPLife.Bots.UsePlayerbotConfig = 1
 
-# "auto" = use mod-playerbots prefix. Set an explicit prefix only if needed.
+# "auto" = 用 mod-playerbots 的前缀；只在确有需要时写死前缀。
 PvPLife.Bots.AccountPrefix = "auto"
 
-# Optional account-id range. 0/0 disables range filtering.
+# 可选的账号 ID 范围。0/0 表示不按范围过滤。
 PvPLife.Bots.AccountMin = 0
 
 PvPLife.Bots.AccountMax = 0
 
 PvPLife.Bots.QueryLimit = 500
 
-# Avoid stealing bots that are currently grouped for player/raid/dungeon activity.
+# 避免抢走正在为玩家/团本/副本活动的组队机器人。
 PvPLife.Bots.SkipGrouped = 1
 
-# When enabled, only bots currently allowed by Playerbots' activity throttle are eligible.
-# Keep disabled for PvP Life: otherwise BotActiveAlone can silently reject most or all random bots.
+# 启用后，只有被 Playerbots 活动节流放行的机器人才可选。
+# PvP Life 请保持关闭：否则 BotActiveAlone 可能静默拒掉大部分甚至全部随机机器人。
 PvPLife.Bots.RespectPlayerbotActivity = 0
 
-# Start an activity with fewer bots than the randomly requested amount when necessary.
-# Both sides must still contain at least MinimumPerSide eligible bots.
+# 机器人不够时，允许以少于随机需求的数量开始活动。
+# 双方仍必须各有至少 MinimumPerSide 个合格机器人。
 PvPLife.Bots.AllowPartialTeams = 1
 
 PvPLife.Bots.MinimumPerSide = 1
 
-# Return participating bots to their original location when an activity finishes.
+# 活动结束后，把参战机器人送回原位置。
 PvPLife.Bots.ReturnAfterActivity = 1
 
-# After the initial rally placement, use MovePoint toward the fight area.
+# 初次集合之后，用 MovePoint 朝战斗区域移动。
 PvPLife.Movement.UseMovePoint = 1
 
-# Random position offset in yards to prevent stacking.
+# 随机位置偏移（码），防止叠在一起。
 PvPLife.Movement.PositionJitter = 10
 
-# Spread bot arrivals over a random delay instead of moving everyone simultaneously.
+# 机器人分批到场，而不是同一瞬间一起走。
 PvPLife.Movement.ArrivalStaggerMinSeconds = 2
 
 PvPLife.Movement.ArrivalStaggerMaxSeconds = 12
@@ -484,56 +483,56 @@ PvPLife.Movement.MoveAfterArrivalMinSeconds = 6
 
 PvPLife.Movement.MoveAfterArrivalMaxSeconds = 20
 
-# Hard safety cap per faction/side for one activity.
-# This does not create more bots by itself; it only caps the per-zone population settings below.
+# 单次活动每阵营/每方的硬性安全上限。
+# 它本身不会凭空造机器人，只限制下面各区域的 population 设置。
 PvPLife.Bots.MaxPerSide = 100
 
 
 ###################################################################################################
-# 06 - DUEL ZONES AND REAL-PLAYER CHALLENGES
+# 06 - 决斗区与真人玩家挑战
 ###################################################################################################
 
 PvPLife.Duel.Enable = 1
 
-# Keep enabled duel zones populated almost continuously.
+# 让已启用的决斗区几乎一直有人。
 PvPLife.Duel.AlwaysActive = 1
 
-# WotLK duel request spell.
+# 巫妖王之怒的决斗请求法术。
 PvPLife.Duel.SpellId = 7266
 
-# Maximum number of bot-vs-bot duel pairs scheduled per duel-zone activation.
+# 每次激活决斗区时，最多安排多少组机器人对机器人决斗。
 PvPLife.Duel.PairLimit = 12
 
 PvPLife.Duel.PairDelayMinSeconds = 5
 
 PvPLife.Duel.PairDelayMaxSeconds = 18
 
-# Keep duel-zone bots close to the configured rally/target midpoint.
+# 让决斗区的机器人贴近配置的集结点/目标点中点。
 PvPLife.Duel.LeashRadius = 40
 
-# How often idle duel participants are anchored to their assigned position.
-# Active duels and combat movement are never interrupted by this guard.
+# 多久把空闲的决斗参与者锚回其分配位置。
+# 这个守卫绝不会打断进行中的决斗与战斗移动。
 PvPLife.Duel.GuardIntervalMs = 1000
 
-# Bots may challenge nearby REAL players.
+# 机器人可以挑战附近的真人玩家。
 PvPLife.Duel.ChallengeRealPlayers = 1
 
 PvPLife.Duel.PlayerChallengeChance = 25
 
 PvPLife.Duel.PlayerScanRadius = 55
 
-# Critical fairness check. Example: with 5, a level 10 bot can only challenge level 5-15 players.
+# 关键的公平性检查。例：设为 5，10 级机器人只能挑战 5-15 级玩家。
 PvPLife.Duel.MaxLevelDifference = 5
 
-# Anti-spam: the same player / same bot cannot be repeatedly challenged.
+# 防刷：同一个玩家 / 同一个机器人不会被反复挑战。
 PvPLife.Duel.PlayerChallengeCooldownSeconds = 900
 
 PvPLife.Duel.BotChallengeCooldownSeconds = 180
 
-# Time before the same bot can be paired for another bot-vs-bot duel.
+# 同一机器人参与下一场机器人对机器人决斗的等待时间。
 PvPLife.Duel.BotVsBotCooldownSeconds = 45
 
-# Maximum level difference for bot-vs-bot duel pairing.
+# 机器人对机器人配对允许的最大等级差。
 PvPLife.Duel.BotVsBotMaxLevelDifference = 5
 
 # StormwindDuel
@@ -548,23 +547,23 @@ PvPLife.Zone.OrgrimmarDuel.MaxPopulation = 16
 
 
 ###################################################################################################
-# 07 - WORLD-PVP LOCATIONS
+# 07 - 世界 PvP 地点
 ###################################################################################################
-# MinPopulation and MaxPopulation are TOTAL bots, both sides combined.
-# SQL defines the faction ratio, level band, map, separate rally/target coordinates and duration.
-# An explicit Enable value below controls automatic activation, including SQL-disabled locations.
-# GM .pvplife start can force an individual disabled zone while the PvP master switch is enabled.
-# New sites provide skirmishes; automated objective capture/bombing is not added.
+# MinPopulation 与 MaxPopulation 是双方合计的机器人总数。
+# 阵营比例、等级段、地图、分开的集结/目标坐标与时长由 SQL 定义。
+# 下面的显式 Enable 控制自动激活，也包括 SQL 里被关闭的地点。
+# GM 的 .pvplife start 可以在 PvP 总开关打开时强制启动单个关闭的区域。
+# 新地点提供遭遇战；不添加自动夺旗/爆破目标。
 
-# Keep world PvP alive somewhere at practically all times.
+# 让世界 PvP 几乎任何时段都有地方在打。
 PvPLife.World.AlwaysActive = 1
 
-# Number of simultaneously active normal world-PvP hotspots.
+# 同时激活的普通世界 PvP 热点数量。
 PvPLife.World.MinActiveHotspots = 1
 
 PvPLife.World.MaxActiveHotspots = 3
 
-# Chance each manager tick to start an additional normal hotspot if below MaxActiveHotspots.
+# 低于 MaxActiveHotspots 时，每个管理器周期额外开一个热点的几率。
 PvPLife.World.RandomStartChance = 35
 
 # STV_Nesingwary
@@ -659,16 +658,16 @@ PvPLife.Zone.Grizzly_VentureBay.MaxPopulation = 20
 
 
 ###################################################################################################
-# 08 - FOR THE HORDE / FOR THE ALLIANCE
+# 08 - 为了部落 / 为了联盟
 ###################################################################################################
 
-# Faction pressure on enemy capitals / faction territory.
-# Deliberately treated as normal world PvP, not as a scripted server announcement event.
+# 对敌方主城/阵营领地的阵营施压。
+# 刻意当作普通世界 PvP，而不是脚本化的全服公告事件。
 PvPLife.ForTheHorde.Enable = 1
 
 PvPLife.ForTheAlliance.Enable = 1
 
-# Chance per manager tick to attempt one faction campaign after its global cooldown.
+# 全局冷却结束后，每个管理器周期尝试一次阵营战役的几率。
 PvPLife.FactionCampaign.ChancePerTick = 12
 
 PvPLife.FactionCampaign.GlobalCooldownSeconds = 3600
@@ -685,11 +684,11 @@ PvPLife.Zone.ForTheAlliance_Orgrimmar.MaxPopulation = 28
 
 
 ###################################################################################################
-# 09 - BOT CHAT AND PVP STRATEGIES
+# 09 - 机器人聊天与 PvP 策略
 ###################################################################################################
-# Chat text, channels and weighted lines remain in the pvp_life_chat WORLD table.
+# 聊天文本、频道与权重行仍在 WORLD 的 pvp_life_chat 表里。
 
-# Used mainly for faction-city fights. Lines are stored in pvp_life_chat.
+# 主要用于阵营主城战。台词在 pvp_life_chat。
 PvPLife.BotChat.Enable = 1
 
 PvPLife.BotChat.YellChance = 70
@@ -704,60 +703,60 @@ PvPLife.Strategies.DuelNonCombat = "+duel,+pvp,+boost,+stay,-follow,-passive,-gr
 
 
 ###################################################################################################
-# 10 - CUSTOM CITY LIFE
+# 10 - 自定义城市生活
 ###################################################################################################
-# Independent of PvPLife.Enable; CityLife.Enable must also be ON.
-# All six features default ON. Each feature has its own Enable switch.
-# Fishing Life has its own separate section 11 and is unaffected by CityLife.Custom.Enable.
-# Dedicated roles use real playerbots and count INSIDE CityLife.Population.MaxTotal.
-# If no eligible bot is available, CreateMissing can create/log in a separate module-owned participant.
-# Default requests: 9 Legendary + 2 Beggar + 3 Buyer + 2 TrainingDummy = 16 bots.
-# Reactions and conversations reuse normal residents and do not reserve additional bots.
-# Population is per city: set 0 to disable that role in one city, or raise it to request more.
-# More requested bots need matching online faction/level candidates and safe spots/MMAP data.
-# Default beggars use actual level-1 bots; CreateMissing can provision them without lowering another character.
-# Run world_city_life_custom.sql on WORLD, and both characters_city_life_custom*.sql files on CHARACTERS.
-# Existing WORLD coordinates, faction assignments, weights and chat texts remain editable data.
-# Missing Custom data disables only Custom functionality; the original module remains usable.
+# 与 PvPLife.Enable 无关；但 CityLife.Enable 必须也为开。
+# 六个特性默认全开，每个特性都有自己的 Enable 开关。
+# 钓鱼人生在单独的第 11 节，不受 CityLife.Custom.Enable 影响。
+# 专用角色使用真实的玩家机器人，并计入 CityLife.Population.MaxTotal 之内。
+# 没有合格机器人时，CreateMissing 会创建/登录一个模块自有的参与者。
+# 默认需求：9 传奇 + 2 乞丐 + 3 收购者 + 2 训练假人 = 16 个机器人。
+# 反应与对话复用普通居民，不额外预留机器人。
+# 人口按城市单独设置：设为 0 可在某座城市关掉该角色，调高则要求更多。
+# 要求更多机器人需要对应在线阵营/等级候选与安全的停留点/MMAP 数据。
+# 默认乞丐用真正的 1 级机器人；CreateMissing 可以单独提供，不必降别的角色等级。
+# 在 WORLD 上运行 world_city_life_custom.sql，在 CHARACTERS 上运行两个 characters_city_life_custom*.sql。
+# 现有的 WORLD 坐标、阵营分配、权重与聊天文本仍是可编辑的数据。
+# 缺少自定义数据只会关掉自定义功能，原模块照常可用。
 
 CityLife.Custom.Enable = 1
 
-# Create and log in a missing Custom participant at an allowed level, using module-owned accounts.
-# Existing correctly leveled managed characters are reused; existing characters are never downleveled.
-# These bots are additional to the normal Playerbots MinRandomBots/MaxRandomBots online pool.
-# Count them in TOTAL online-bot budgets. All assigned Custom roles still share the CityLife 300 cap.
-# MaxBots limits persistent NON-FISHING managed characters, including pending work; not role population.
-# Fishing Life uses a separate quota in section 11; existing registered fishing identities are retained.
-# Creation is gradual and can fail/retry if an account, character, login or quota requirement cannot be met.
-# Disabling CreateMissing stops provisioning; existing managed records remain reusable after reenabling.
+# 在允许的等级上创建并登录缺失的自定义参与者，使用模块自有账号。
+# 已有且等级正确的受管角色会被复用；已有角色绝不会被降级。
+# 这些机器人是在 Playerbots 的 MinRandomBots/MaxRandomBots 在线池之外另加的。
+# 计算在线总数时要把它们算进去；所有自定义角色仍共用城市生活 300 的上限。
+# MaxBots 限制的是长期存在的非钓鱼受管角色（含待处理项），不是角色人口。
+# 钓鱼人生在第 11 节有单独配额；已登记的钓鱼身份会保留。
+# 创建是渐进的；账号、角色、登录或配额条件不满足时可以失败并重试。
+# 关掉 CreateMissing 会停止供给；重新开启后已有的受管记录仍可复用。
 CityLife.Custom.CreateMissing.Enable = 1
 CityLife.Custom.CreateMissing.MaxBots = 30
 CityLife.Custom.CreateMissing.CreateIntervalSeconds = 30
 CityLife.Custom.CreateMissing.AccountPrefix = "citylife"
 
-# Keep Custom roles at the configured population throughout the day.
-# Set 1 to apply the normal CityLife.Time multipliers to these roles too.
+# 让自定义角色全天保持配置的人口。
+# 设为 1 表示这些角色也套用城市生活的时间倍率。
 CityLife.Custom.TimeScaling = 0
 
-# 0 keeps a role assigned until disabled/unavailable; positive seconds rotate participants.
+# 0 表示角色一直留任，直到被关闭/不可用；正数秒数表示轮换参与者。
 CityLife.Custom.ResidenceSeconds = 0
 
-# Ambient role chat requires a real player within this many yards, on the same map/phase.
+# 环境角色聊天要求同一地图/相位内、这个距离以内有真人玩家。
 CityLife.Custom.Chat.Range = 40
 
-# Legendary AFK characters - three per city by default.
-# Class-specific outfits and the mount are configured below. Original equipment is restored on release.
+# 传奇 AFK 角色——每座城市默认 3 个。
+# 职业套装与坐骑在下面配置；释放时会还原原本的装备。
 CityLife.Custom.Legendary.Enable = 1
-# Fixed hand-authored legendary characters, always created in their home hub:
-#   Feles Noctis   - female Tauren Druid in Undercity, with keepsakes 40699 and 44694 in her bags
-#   Simple GeekAce  - female Blood Elf Paladin in Orgrimmar
-# Their accounts, names, slots, races and classes are fixed in the module; no switch is needed.
-# Ambient lines of the legendary residents (group 'legendary' in city_life_custom_chat).
+# 固定的手工传奇角色，总是在其所属据点创建：
+#   Feles Noctis    —— 亡灵城的牛头人女性德鲁伊，背包里带着纪念品 40699 与 44694
+#   Simple GeekAce  —— 奥格瑞玛的血精灵女性圣骑士
+# 它们的账号、名字、槽位、种族与职业在模块内固定，不需要开关。
+# 传奇居民的环境台词（city_life_custom_chat 里 group 为 'legendary'）。
 CityLife.Custom.Legendary.ChatMinSeconds = 180
 CityLife.Custom.Legendary.ChatMaxSeconds = 420
 CityLife.Custom.Legendary.YellChancePct = 0
-# Keep the same module-managed character for each city/slot, including after a restart.
-# New fixed slots need CreateMissing enabled; existing registered slots remain reusable.
+# 每座城市/每个槽位始终用同一个模块受管角色，重启后也一样。
+# 新增固定槽位需要开启 CreateMissing；已登记的槽位仍可复用。
 CityLife.Custom.Legendary.FixedIdentity = 1
 CityLife.Custom.Legendary.MinLevel = 80
 CityLife.Custom.Legendary.MaxLevel = 80
@@ -766,29 +765,29 @@ CityLife.Custom.Legendary.Orgrimmar.Population = 4
 CityLife.Custom.Legendary.Undercity.Population = 1
 CityLife.Custom.Legendary.Dalaran.Population = 3
 
-# Class mix for NEW managed Legendary identities. Names or class IDs, separated by commas.
-# New slots prefer the least represented eligible class in that city; ties use this order.
-# Existing identities/classes remain unchanged. Empty quotes stop new Legendary identities.
+# 新受管传奇身份的职业组合。用逗号分隔职业名或职业 ID。
+# 新槽位优先选该城市里最少的合格职业；并列时按这个顺序。
+# 已有身份/职业不变。空字符串表示不再创建新的传奇身份。
 CityLife.Custom.Legendary.Classes = "Warrior,Rogue,Paladin"
 
-# Raw creature display ID, not a mount item or spell. 21974 = Swift Spectral Tiger; 0 disables it.
+# 原始 creature display ID，不是坐骑物品或法术。21974 = 迅捷幽灵虎；0 表示关闭。
 CityLife.Custom.Legendary.MountDisplayId = 21974
 
-# Full Phase 4 BiS profiles bundled from mod-npc-talent-template, with iconic weapon overrides.
-# The template NPC module does not need to be installed. 0 uses the earlier Tier 10 outfits.
-# Enchants/gems affect generated temporary items only; borrowed original items remain intact.
+# 完整第 4 阶段 BiS 配置，打包自 mod-npc-talent-template，并替换为标志性武器。
+# 不需要安装模板 NPC 模块。0 表示沿用更早的 T10 套装。
+# 附魔/宝石只影响生成的临时物品；借来的原物品保持不变。
 CityLife.Custom.Legendary.TemplateGear.Enable = 1
-# Ashen Verdict BiS rings require Exalted. Grant it only to module-owned Legendary characters.
-# This persistent reputation is retained when disabled, just like saved HK/achievement history.
+# 灰烬裁决军 BiS 戒指要求崇拜。只给模块自有的传奇角色授予。
+# 关闭后这份持久声望会保留，和已保存的荣誉击杀/成就历史一样。
 CityLife.Custom.Legendary.TemplateGear.ExaltedReputation = 1
 CityLife.Custom.Legendary.Enchants.Enable = 1
 CityLife.Custom.Legendary.Gems.Enable = 1
 
-# "default" selects the bundled class-specific BiS / legendary-weapon profiles.
-# To customize, use item-entry IDs separated by commas; separate alternative outfits with semicolons.
-# Example Warrior.Outfits = "51227,51229,51225,51226,51228,32837,32838"
-# Empty quotes disable that class's Legendary selection. Invalid/ineligible profiles are skipped.
-# A character keeps a deterministic choice from its usable alternatives; config changes can change it.
+# "default" 表示使用打包好的职业 BiS / 传奇武器配置。
+# 自定义时用逗号分隔的物品 entry ID；不同备选套装之间用分号分隔。
+# 例：Warrior.Outfits = "51227,51229,51225,51226,51228,32837,32838"
+# 空字符串表示该职业不再选传奇外观。无效/不合格的配置会被跳过。
+# 角色从可用备选中固定挑一个；改配置可能会改变它。
 CityLife.Custom.Legendary.Warrior.Outfits = "default"
 CityLife.Custom.Legendary.Paladin.Outfits = "default"
 CityLife.Custom.Legendary.Hunter.Outfits = "default"
@@ -800,12 +799,12 @@ CityLife.Custom.Legendary.Mage.Outfits = "default"
 CityLife.Custom.Legendary.Warlock.Outfits = "default"
 CityLife.Custom.Legendary.Druid.Outfits = "default"
 
-# Persistent veteran history is applied ONLY to verified module-owned Legendary characters.
-# These are minimum lifetime HK and achievement POINTS, not spendable honor or achievement counts.
-# Raising values can add history; lowering/disabling does not erase already saved progress.
-# Randomize chooses different stable targets per character; restarts keep the same identity's targets.
-# HK defaults vary from 11,000 to 25,000; achievement targets vary from 5,100 to 6,000 points.
-# Set each Randomize switch to 0 to use the fixed HonorableKills / AchievementPoints value instead.
+# 持久老兵履历只施加给已验证的模块自有传奇角色。
+# 这里是最低累计荣誉击杀数与成就点数，不是可花费的荣誉或成就数量。
+# 调高可以补履历；调低/关闭不会抹掉已经保存的进度。
+# Randomize 让每个角色拿到不同的固定目标；重启后同一身份目标不变。
+# 荣誉击杀默认在 11,000 到 25,000 之间；成就目标在 5,100 到 6,000 点之间。
+# 把对应 Randomize 设为 0，就改用固定的 HonorableKills / AchievementPoints 值。
 CityLife.Custom.Legendary.Honor.Enable = 1
 CityLife.Custom.Legendary.Honor.Randomize = 1
 CityLife.Custom.Legendary.HonorableKills = 10000
@@ -817,18 +816,18 @@ CityLife.Custom.Legendary.AchievementPoints = 5000
 CityLife.Custom.Legendary.AchievementPoints.Min = 5100
 CityLife.Custom.Legendary.AchievementPoints.Max = 6000
 
-# "default" uses validated dungeon/raid/general achievements; realm-first and reward-mail entries are excluded.
-# Custom values are comma-separated achievement IDs, still subject to validity and safety checks.
+# "default" 使用经过校验的副本/团本/通用成就；首杀与奖励邮件类被排除。
+# 自定义值为逗号分隔的成就 ID，同样要过有效性与安全检查。
 CityLife.Custom.Legendary.AchievementIds = "default"
 
-# Shared across all cities and factions. No custom tabard, ranks or permanent pet are assigned.
-# An unrelated guild with the same name is left untouched; membership is then skipped.
+# 所有城市与阵营共用。不分配自定义外袍、军衔或永久宠物。
+# 同名的无关公会不会被改动；随后会跳过入会这一步。
 CityLife.Custom.Legendary.Guild.Enable = 1
 CityLife.Custom.Legendary.Guild.Name = "AFK Realm"
 
-# Level-1 beggars - underwear, sparse begging/dance emotes and varied local chat.
-# The default range is 1-1. CreateMissing can supply a matching bot if the normal pool has none.
-# Set MinLevel and MaxLevel to the same other value to request another exact beggar level.
+# 1 级乞丐——衬衣、零星的乞讨/跳舞表情与各种本地闲聊。
+# 默认范围是 1-1。普通池里没有对应机器人时，CreateMissing 可以补一个。
+# 把 MinLevel 与 MaxLevel 设成同一个其它值，可以指定另一档乞丐等级。
 CityLife.Custom.Beggar.Enable = 1
 CityLife.Custom.Beggar.MinLevel = 1
 CityLife.Custom.Beggar.MaxLevel = 1
@@ -837,26 +836,26 @@ CityLife.Custom.Beggar.Orgrimmar.Population = 1
 CityLife.Custom.Beggar.ChatMinSeconds = 180
 CityLife.Custom.Beggar.ChatMaxSeconds = 420
 CityLife.Custom.Beggar.YellChancePct = 20
-# Separate idle emotes; dancing ends after the configured short duration.
+# 独立的空闲表情；跳舞会在配置的短时长后结束。
 CityLife.Custom.Beggar.EmoteMinSeconds = 45
 CityLife.Custom.Beggar.EmoteMaxSeconds = 120
 CityLife.Custom.Beggar.DanceChancePct = 25
 CityLife.Custom.Beggar.DanceSeconds = 8
 
-# Roam near the original plaza anchor, pausing to beg/dance; validated dry-ground walking paths only.
-# Radius is yards from the fixed hub spot, so repeated trips never drift away from the square.
-# Walk = 0 runs; Walk = 1 walks. Other resident movement settings remain independent.
+# 只在原广场锚点附近游荡，途中停下乞讨/跳舞；只走校验过的干燥地面路径。
+# 半径以固定据点停留点为基准（码），所以来回走也绝不会离开广场。
+# Walk = 0 跑，Walk = 1 走。其它居民移动设置保持独立。
 CityLife.Custom.Beggar.Wander.Enable = 1
 CityLife.Custom.Beggar.Wander.Radius = 10
 CityLife.Custom.Beggar.Wander.MinSeconds = 10
 CityLife.Custom.Beggar.Wander.MaxSeconds = 25
 CityLife.Custom.Beggar.Wander.Walk = 1
 
-# Occasionally request a normal trade with a nearby available real player of the same faction.
-# Chance is checked after each random interval; per-player cooldown is shared across all beggars.
-# Ignore/DND/AFK, combat, movement and core trade restrictions are respected.
-# Flavor request only: the beggar does not accept/complete item or gold transfers.
-# The bot cancels its own unanswered/open request after DurationSeconds, or when its role ends.
+# 偶尔向附近同阵营、可交易的真人玩家发起一次普通交易请求。
+# 每个随机间隔后判定几率；按玩家的冷却由所有乞丐共享。
+# 尊重忽略/勿扰/AFK、战斗、移动与核心的交易限制。
+# 只是氛围请求：乞丐不会接受或完成物品、金币转移。
+# 机器人在 DurationSeconds 后、或角色结束时，会取消自己发出的未回应请求。
 CityLife.Custom.Beggar.Trade.Enable = 1
 CityLife.Custom.Beggar.Trade.MinSeconds = 180
 CityLife.Custom.Beggar.Trade.MaxSeconds = 420
@@ -865,8 +864,8 @@ CityLife.Custom.Beggar.Trade.Range = 8
 CityLife.Custom.Beggar.Trade.DurationSeconds = 15
 CityLife.Custom.Beggar.Trade.PlayerCooldownSeconds = 600
 
-# Buyers advertise level 55-60 green gear for 10 gold; these are ambient messages only.
-# They do not automatically trade, accept an item or pay gold. Text remains in city_life_custom_chat.
+# 收购者只喊 55-60 级绿装 10 金收；这些只是环境台词。
+# 它们不会真的自动交易、收货或付钱。文本仍在 city_life_custom_chat。
 CityLife.Custom.Buyer.Enable = 1
 CityLife.Custom.Buyer.MinLevel = 1
 CityLife.Custom.Buyer.MaxLevel = 80
@@ -877,8 +876,8 @@ CityLife.Custom.Buyer.ChatMinSeconds = 180
 CityLife.Custom.Buyer.ChatMaxSeconds = 420
 CityLife.Custom.Buyer.YellChancePct = 0
 
-# Training uses existing practice dummies only, alternating practice and rest.
-# No Dalaran site is bundled because the local base data has no city training dummy there.
+# 训练只用现成的练习假人，练一会儿、歇一会儿。
+# 没有打包达拉然场地：本地基础数据里那里没有城市训练假人。
 CityLife.Custom.TrainingDummy.Enable = 1
 CityLife.Custom.TrainingDummy.MinLevel = 80
 CityLife.Custom.TrainingDummy.MaxLevel = 80
@@ -889,19 +888,19 @@ CityLife.Custom.TrainingDummy.PracticeMaxSeconds = 180
 CityLife.Custom.TrainingDummy.RestMinSeconds = 15
 CityLife.Custom.TrainingDummy.RestMaxSeconds = 45
 CityLife.Custom.TrainingDummy.TargetRange = 15
-# Existing AzerothCore practice dummy entries; every target must also use npc_training_dummy.
+# 现成的 AzerothCore 练习假人 entry；每个目标还必须带 npc_training_dummy。
 CityLife.Custom.TrainingDummy.TargetEntries = "31144,31146,32666,32667"
 
-# Player reactions reuse existing residents. Target a resident with /wave, /bow or /dance.
-# Chance and per-player/per-bot cooldowns prevent repeated responses flooding the scene.
+# 玩家反应复用现有居民。对着居民 /wave、/bow 或 /dance 即可。
+# 几率与按玩家/按机器人的冷却，避免反复回应刷屏。
 CityLife.Custom.PlayerReactions.Enable = 1
 CityLife.Custom.PlayerReactions.ChancePct = 70
 CityLife.Custom.PlayerReactions.CooldownSeconds = 30
 CityLife.Custom.PlayerReactions.Range = 20
 
-# Conversations reuse two nearby residents: question -> reply -> thanks.
-# A nearby real player is required; missing/busy/moved participants cancel a pending exchange.
-# Text/channel/faction data lives in city_life_custom_chat; each group has steps 0, 1 and 2.
+# 对话复用附近两个居民：问 → 答 → 谢。
+# 附近必须有真人玩家；参与者消失/忙碌/走开都会取消待进行的对话。
+# 文本/频道/阵营数据在 city_life_custom_chat；每组有 0、1、2 三步。
 CityLife.Custom.Conversations.Enable = 1
 CityLife.Custom.Conversations.MinSeconds = 180
 CityLife.Custom.Conversations.MaxSeconds = 420
@@ -913,71 +912,71 @@ CityLife.Custom.Conversations.MaxConcurrent = 2
 
 
 ###################################################################################################
-# 11 - FISHING LIFE
+# 11 - 钓鱼人生
 ###################################################################################################
-# Independent component with its own settings; CityLife.Custom.Enable does not control fishing.
-# CityLife.Enable must be ON because Fishing Life uses its shared scheduler and population cap.
-# Apply data/sql/manual/world_city_life_fishing.sql to WORLD after world_city_life_custom.sql.
-# The historical equipment recovery/managed-bot CHARACTERS tables are shared; identities are preserved.
-# These are real playerbots displaying a pole and casting; no fishing loot or skill farming.
-# Default request: 46 fishing slots across 20 locations, inside CityLife.Population.MaxTotal = 300.
-# Counts are requests: eligible bots, safe dry ground, reachable water and free space are required.
-# Set a location's Enable to 0 or Population to 0 to stop only that waterfront.
-# Routine switches, populations, levels and timing are configured here; coordinates/chat remain data.
+# 独立组件，有自己的设置；CityLife.Custom.Enable 不控制钓鱼。
+# CityLife.Enable 必须为开，因为钓鱼人生共用它的调度器与人口上限。
+# 先应用 world_city_life_custom.sql，再把 data/sql/manual/world_city_life_fishing.sql 应用到 WORLD。
+# 历史上的装备还原/受管机器人 CHARACTERS 表是共用的；身份会保留。
+# 这些都是真实的玩家机器人，拿着鱼竿抛竿；不会钓到战利品，也不刷技能。
+# 默认需求：20 个地点共 46 个钓鱼位，仍在地市生活 300 的人口上限之内。
+# 这些只是请求：需要合格机器人、安全的干燥地面、可到达的水面与空位。
+# 把某个地点的 Enable 设为 0 或 Population 设为 0，只停那片水边。
+# 常规开关、人口、等级与时间在这里配置；坐标与聊天文本仍是数据。
 
 FishingLife.Enable = 0
 
-# Missing participants can be created/logged in through a SEPARATE managed fishing pool.
-# Existing registered fishing identities, including the original three, count against this quota only.
-# MaxBots counts persistent records/pending work; it does not guarantee that many active fishers.
-# Disable CreateMissing to stop NEW character creation; registered eligible characters remain reusable.
-# Extra managed sessions count toward total online bots and server capacity, outside random-bot targets.
-# Example: 1,000 total online - 440 default Life planning peak leaves 560 nominal free dungeon/BG bots.
-# Check free level-80 dungeon roles and BG brackets separately; see section 02 for population planning.
+# 缺失的参与者可以通过一个独立的受管钓鱼池创建/登录。
+# 已登记的钓鱼身份（含最初三个）只占用这份配额。
+# MaxBots 统计的是长期记录/待处理项，不保证真有那么多在钓。
+# 关掉 CreateMissing 可停止创建新角色；已登记的合格角色仍可复用。
+# 额外的受管会话计入在线机器人与服务器容量，且在随机机器人目标之外。
+# 例：在线共 1,000 - 人生默认规划峰值 440 = 名义上 560 个空闲副本/战场机器人。
+# 请单独检查空闲的 80 级副本职业与战场等级段；人口规划见第 02 节。
 FishingLife.CreateMissing.Enable = 1
 FishingLife.CreateMissing.MaxBots = 46
 FishingLife.CreateMissing.CreateIntervalSeconds = 30
-# 1-8 letters/digits, distinct from Custom and Playerbots random-account prefixes.
+# 1-8 个字母/数字，且要与自定义、Playerbots 的随机账号前缀区分开。
 FishingLife.CreateMissing.AccountPrefix = "fishlife"
 
-# Keep fishing populations constant; 1 applies CityLife.Time multipliers.
+# 让钓鱼人口保持恒定；设为 1 则套用城市生活的时间倍率。
 FishingLife.TimeScaling = 0
-# 0 keeps an available participant assigned; positive seconds request rotation.
+# 0 表示有参与者就一直留任；正数秒数表示请求轮换。
 FishingLife.ResidenceSeconds = 0
 
-# Global level bounds constrain every location. Each location also has its own bounds below.
-# Existing higher-level characters are never lowered to fill a requested range.
+# 全局等级边界约束所有地点；每个地点下面还有自己的边界。
+# 已有的高等级角色绝不会被降级来填所需等级段。
 FishingLife.MinLevel = 1
 FishingLife.MaxLevel = 80
 
-# Minimum separation in yards. If safe shore space is exhausted, fewer bots appear rather than stack.
+# 最小间距（码）。安全岸边空间用尽时，宁可少出机器人也不叠在一起。
 FishingLife.MinimumSpacing = 2
 
-# Maximum dry-ground height above/below the water in yards, useful for docks (default 12).
-# Water depth and line-of-sight checks remain mandatory; raising this does not create safe ground.
+# 水面以上/以下允许的最大干燥地面高度（码），对码头有用（默认 12）。
+# 水深与视线检查仍然强制执行；调高它不会凭空造出安全地面。
 FishingLife.MaximumWaterHeightDifference = 12
 
-# Sparse fishing cast/channel timing. PoleItem must be a usable real fishing pole.
-# Newly provisioned fishers learn fishing; borrowed bots must already qualify to equip the pole.
+# 稀疏的抛竿/引导节奏。PoleItem 必须是真正可用的鱼竿。
+# 新供给的钓鱼者会学钓鱼；借来的机器人必须本来就能装备这根鱼竿。
 FishingLife.CastMinSeconds = 20
 FishingLife.CastMaxSeconds = 35
 FishingLife.Spell = 7620
 FishingLife.PoleItem = 6256
 
-# Fishing chat requires a nearby real player of the same faction/map/phase.
-# Text remains in city_life_custom_chat, group_name = fishing (legacy table name retained).
+# 钓鱼聊天要求同一阵营/地图/相位附近有真人玩家。
+# 文本仍在 city_life_custom_chat，group_name = fishing（保留旧表名）。
 FishingLife.Chat.Range = 40
 FishingLife.ChatMinSeconds = 180
 FishingLife.ChatMaxSeconds = 420
 FishingLife.YellChancePct = 0
 
-# During Wintergrasp battles, release local fishing assignments and restore their equipment.
-# The normal scheduler can refill them after the battle; no fishing is forced into active combat.
+# 冬拥湖战斗期间，释放当地钓鱼安排并还原它们的装备。
+# 战斗结束后普通调度器可以重新补人；绝不把钓鱼硬塞进正在进行的战斗。
 FishingLife.Wintergrasp.PauseDuringBattle = 1
 
 # --- Capitals ---
 
-# Stormwind - canals and harbor
+# 暴风城 - 运河与港口
 FishingLife.Stormwind.Enable = 1
 FishingLife.Stormwind.Population = 3
 FishingLife.Stormwind.MinLevel = 1
@@ -995,13 +994,13 @@ FishingLife.Dalaran.Population = 3
 FishingLife.Dalaran.MinLevel = 68
 FishingLife.Dalaran.MaxLevel = 80
 
-# Ironforge - Forlorn Cavern
+# 铁炉堡 - 失落洞窟
 FishingLife.Ironforge.Enable = 1
 FishingLife.Ironforge.Population = 2
 FishingLife.Ironforge.MinLevel = 1
 FishingLife.Ironforge.MaxLevel = 80
 
-# Thunder Bluff - pond
+# 雷霆崖 - 池塘
 FishingLife.ThunderBluff.Enable = 1
 FishingLife.ThunderBluff.Population = 2
 FishingLife.ThunderBluff.MinLevel = 1
@@ -1019,9 +1018,9 @@ FishingLife.Darnassus.Population = 2
 FishingLife.Darnassus.MinLevel = 1
 FishingLife.Darnassus.MaxLevel = 80
 
-# --- Eastern Kingdoms and Kalimdor waterfronts ---
+# --- 东部王国与卡利姆多水边 ---
 
-# Booty Bay
+# 藏宝海湾
 FishingLife.BootyBay.Enable = 1
 FishingLife.BootyBay.Population = 2
 FishingLife.BootyBay.MinLevel = 30
@@ -1045,27 +1044,27 @@ FishingLife.Auberdine.Population = 2
 FishingLife.Auberdine.MinLevel = 10
 FishingLife.Auberdine.MaxLevel = 80
 
-# Menethil Harbor
+# 米奈希尔港
 FishingLife.MenethilHarbor.Enable = 1
 FishingLife.MenethilHarbor.Population = 2
 FishingLife.MenethilHarbor.MinLevel = 20
 FishingLife.MenethilHarbor.MaxLevel = 80
 
-# Crystal Lake - Elwynn Forest
+# 水晶湖 - 艾尔文森林
 FishingLife.CrystalLake.Enable = 1
 FishingLife.CrystalLake.Population = 2
 FishingLife.CrystalLake.MinLevel = 5
 FishingLife.CrystalLake.MaxLevel = 80
 
-# --- Northrend waterfronts ---
+# --- 诺森德水边 ---
 
-# Valiance Keep - shore
+# 瓦加德要塞 - 海岸
 FishingLife.ValianceKeep.Enable = 1
 FishingLife.ValianceKeep.Population = 3
 FishingLife.ValianceKeep.MinLevel = 68
 FishingLife.ValianceKeep.MaxLevel = 80
 
-# Warsong Hold - Garrosh's Landing coast below the hold
+# 战歌要塞 - 要塞下方的加尔鲁什登陆点海岸
 FishingLife.WarsongHold.Enable = 1
 FishingLife.WarsongHold.Population = 2
 FishingLife.WarsongHold.MinLevel = 68

@@ -140,7 +140,6 @@ namespace
             std::abs(player->GetPositionZ() - resident.TargetZ) <= DestinationTolerance;
     }
 
-
     std::string Lower(std::string value)
     {
         std::transform(value.begin(), value.end(), value.begin(),
@@ -168,11 +167,11 @@ namespace
         switch (team)
         {
             case CityLife::TeamSide::Alliance:
-                return "Alliance";
+                return "联盟";
             case CityLife::TeamSide::Horde:
-                return "Horde";
+                return "部落";
             default:
-                return "Any";
+                return "任意";
         }
     }
 
@@ -181,27 +180,27 @@ namespace
         switch (race)
         {
             case RACE_HUMAN:
-                return "Human";
+                return "人类";
             case RACE_ORC:
-                return "Orc";
+                return "兽人";
             case RACE_DWARF:
-                return "Dwarf";
+                return "矮人";
             case RACE_NIGHTELF:
-                return "Night Elf";
+                return "暗夜精灵";
             case RACE_UNDEAD_PLAYER:
-                return "Undead";
+                return "亡灵";
             case RACE_TAUREN:
-                return "Tauren";
+                return "牛头人";
             case RACE_GNOME:
-                return "Gnome";
+                return "侏儒";
             case RACE_TROLL:
-                return "Troll";
+                return "巨魔";
             case RACE_BLOODELF:
-                return "Blood Elf";
+                return "血精灵";
             case RACE_DRAENEI:
-                return "Draenei";
+                return "德莱尼";
             default:
-                return "Other";
+                return "其他";
         }
     }
 
@@ -1774,15 +1773,15 @@ namespace CityLife
         uint32 startupLeft = _startupElapsedMs < startupTarget ?
             (startupTarget - _startupElapsedMs + 999) / 1000 : 0;
         handler->PSendSysMessage(
-            "CityLife: enabled={} database={} startup={}s residents={}/{} time={}pct hubs={}.",
+            "CityLife 城市生活：启用={} 数据库={} 启动倒计时={}秒 居民={}/{} 时间倍率={}% 据点={}。",
             _enable ? 1 : 0, _databaseReady ? "ready" : "missing", startupLeft,
             _residents.size(), _maxTotalPopulation, CurrentTimeMultiplier(), _hubs.size());
         for (Hub const& hub : _hubs)
         {
-            handler->PSendSysMessage("{} [{} / {}] level {}-{} base={} target={} current={} spots={} priority={}",
+            handler->PSendSysMessage("{} [{} / {}] 等级 {}-{} 基础人口={} 目标人口={} 当前人口={} 停留点={} 优先级={}",
                 hub.Name, TeamName(hub.Team),
-                    (hub.Custom == CustomRole::Fishing ? "fishing" :
-                        (hub.Custom != CustomRole::None ? "custom" : "city")), hub.MinLevel, hub.MaxLevel,
+                    (hub.Custom == CustomRole::Fishing ? "钓鱼" :
+                        (hub.Custom != CustomRole::None ? "自定义" : "城市")), hub.MinLevel, hub.MaxLevel,
                 hub.ConfiguredPopulation,
                 TargetPopulation(hub), CountResidents(hub.Id), hub.Spots.size(), hub.Priority);
         }
@@ -1816,24 +1815,24 @@ namespace CityLife
                     ++counts[candidate.Race].Eligible;
         }
 
-        handler->PSendSysMessage("CityLife races: scope={} residents={} eligible={} (before QueryLimit={}).",
+        handler->PSendSysMessage("CityLife 种族分布：范围={} 居民={} 可选={}（QueryLimit 之前）。",
             hub ? hub->Name : "all", residentTotal, eligibleGuids.size(), _botQueryLimit);
         handler->PSendSysMessage(hub ?
-            "Eligible = online, unreserved bots matching this hub's faction, level and safety filters." :
-            "Eligible = unique online, unreserved bots matching any enabled hub with spots; no duplicate bots.");
+            "可选 = 在线、未被预留、且符合本据点阵营、等级与安全检查的机器人。" :
+            "可选 = 去重后的在线机器人：凡符合任一已启用且有停留点的据点都算；同一个机器人不重复计入。");
         for (auto const& [race, count] : counts)
         {
             double residentPct = residentTotal ? 100.0 * count.Residents / residentTotal : 0.0;
             double eligiblePct = eligibleGuids.empty() ? 0.0 : 100.0 * count.Eligible / eligibleGuids.size();
-            handler->PSendSysMessage("{} (race {}): residents={} ({:.1f}pct) eligible={} ({:.1f}pct).",
+            handler->PSendSysMessage("{}（种族 {}）：居民={}（{:.1f}%）可选={}（{:.1f}%）。",
                 RaceName(race), static_cast<uint32>(race), count.Residents, residentPct, count.Eligible, eligiblePct);
         }
-        handler->PSendSysMessage("CityLife selects from eligible bots without a race preference or race balancing.");
+        handler->PSendSysMessage("CityLife 从可选机器人中挑选，不偏好种族，也不做种族平衡。");
     }
 
     void Manager::PrintHelp(ChatHandler* handler) const
     {
-        handler->PSendSysMessage("CityLife commands:");
+        handler->PSendSysMessage("CityLife 命令：");
         handler->PSendSysMessage(".citylife status");
         handler->PSendSysMessage(".citylife races [hub|all]");
         handler->PSendSysMessage(".citylife reload");
@@ -1871,7 +1870,7 @@ namespace CityLife
                 !ParseUInt(args[5], maxLevel) || !ParseUInt(args[6], population) ||
                 (args.size() > 7 && !ParseUInt(args[7], priority)) || minLevel > maxLevel || maxLevel > 80)
             {
-                handler->PSendSysMessage("CityLife: invalid team, level, population or priority.");
+                handler->PSendSysMessage("CityLife：阵营、等级、人口或优先级无效。");
                 return true;
             }
 
@@ -1897,7 +1896,7 @@ namespace CityLife
                     gm->GetOrientation(), hubId);
             }
             LoadData();
-            handler->PSendSysMessage("CityLife: saved hub {} at the GM position.", name);
+            handler->PSendSysMessage("CityLife：已在 GM 当前位置保存据点 {}。", name);
             return true;
         }
 
@@ -1909,8 +1908,8 @@ namespace CityLife
                 operation == "enable" ? 1 : 0, name);
             LoadData();
             handler->PSendSysMessage(
-                "CityLife: {} database flag {}. An explicit config Enable value takes precedence.",
-                name, operation == "enable" ? "enabled" : "disabled");
+                "CityLife：{} 的数据库开关已设为{}。配置文件中显式写下的 Enable 值优先。",
+                name, operation == "enable" ? "开启" : "关闭");
             return true;
         }
 
@@ -1925,7 +1924,7 @@ namespace CityLife
                 "UPDATE city_life_hub SET default_population={} WHERE name='{}'", population, name);
             LoadData();
             handler->PSendSysMessage(
-                "CityLife: {} database population set to {}. A config override still takes precedence.",
+                "CityLife：{} 的数据库人口已设为 {}。配置文件里的覆盖值仍然优先。",
                 name, population);
             return true;
         }
@@ -1940,15 +1939,15 @@ namespace CityLife
         Hub* hub = FindHub(args[2]);
         if (!hub)
         {
-            handler->PSendSysMessage("CityLife: unknown hub '{}'.", args[2]);
+            handler->PSendSysMessage("CityLife：未知据点 '{}'.", args[2]);
             return true;
         }
 
         if (operation == "list")
         {
-            handler->PSendSysMessage("CityLife spots for {}:", hub->Name);
+            handler->PSendSysMessage("CityLife：{} 的停留点：", hub->Name);
             for (Spot const& spot : hub->Spots)
-                handler->PSendSysMessage("#{} {} [{}] weight={} radius={} ({}, {}, {})",
+                handler->PSendSysMessage("#{} {} [{}] 权重={} 半径={} ({}, {}, {})",
                     spot.Id, spot.Name, spot.Category, spot.Weight, spot.Radius, spot.X, spot.Y, spot.Z);
             return true;
         }
@@ -1978,7 +1977,7 @@ namespace CityLife
                 hub->Id, spotName, category, gm->GetPositionX(), gm->GetPositionY(), gm->GetPositionZ(),
                 gm->GetOrientation(), radius, weight);
             LoadData();
-            handler->PSendSysMessage("CityLife: saved {}/{} at the GM position.", hub->Name, spotName);
+            handler->PSendSysMessage("CityLife：已在 GM 当前位置保存 {}/{}。", hub->Name, spotName);
             return true;
         }
 
@@ -1989,7 +1988,7 @@ namespace CityLife
             WorldDatabase.DirectExecute("DELETE FROM city_life_spot WHERE hub_id={} AND name='{}'",
                 hub->Id, spotName);
             LoadData();
-            handler->PSendSysMessage("CityLife: deleted {}/{}.", hub->Name, spotName);
+            handler->PSendSysMessage("CityLife：已删除 {}/{}。", hub->Name, spotName);
             return true;
         }
         return false;
@@ -2014,7 +2013,7 @@ namespace CityLife
         {
             if (args.size() > 2)
             {
-                handler->PSendSysMessage("CityLife: usage: .citylife races [hub|all]");
+                handler->PSendSysMessage("CityLife 用法：.citylife races [hub|all]");
                 return true;
             }
             Hub const* hub = nullptr;
@@ -2023,7 +2022,7 @@ namespace CityLife
                 hub = FindHub(args[1]);
                 if (!hub)
                 {
-                    handler->PSendSysMessage("CityLife: unknown hub '{}'. Usage: .citylife races [hub|all]", args[1]);
+                    handler->PSendSysMessage("CityLife：未知据点 '{}'。用法：.citylife races [hub|all]", args[1]);
                     return true;
                 }
             }
@@ -2038,13 +2037,13 @@ namespace CityLife
                 else
                     ++resident;
             if (!_databaseReady || !LoadData())
-                handler->PSendSysMessage("CityLife: reload failed; check the database and server log.");
+                handler->PSendSysMessage("CityLife：重载失败；请检查数据库与服务器日志。");
             else
             {
                 sCityLifeCustomActivities.LoadData();
                 sCityLifeCustomSocial.LoadData();
                 sCityLifeCustomBotPool.SyncHubs(EffectiveHubs());
-                handler->PSendSysMessage("CityLife: hub, spot and ambient chat data reloaded.");
+                handler->PSendSysMessage("CityLife：据点、停留点与环境聊天数据已重载。");
             }
             return true;
         }
