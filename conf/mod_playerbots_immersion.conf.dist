@@ -773,7 +773,8 @@ CityLife.Custom.Legendary.Dalaran.Population = 3
 # 新受管传奇身份的职业组合。用逗号分隔职业名或职业 ID。
 # 新槽位优先选该城市里最少的合格职业；并列时按这个顺序。
 # 已有身份/职业不变。空字符串表示不再创建新的传奇身份。
-CityLife.Custom.Legendary.Classes = "Warrior,Rogue,Paladin"
+# CoA 只有自定义职业（12-32）可玩；原版职业名会被忽略。
+CityLife.Custom.Legendary.Classes = "12,18,24"
 
 # 原始 creature display ID，不是坐骑物品或法术。21974 = 迅捷幽灵虎；0 表示关闭。
 CityLife.Custom.Legendary.MountDisplayId = 21974

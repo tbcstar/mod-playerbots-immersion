@@ -62,11 +62,13 @@ namespace
     std::vector<SpecialDefinition> const Specials =
     {
         // Feles Noctis: the original thank-you character. Both keepsakes stay in her bags.
+        // The stock classes are not playable on Conquest of Azeroth; she is a Primalist (the Druid archetype).
         { "felesnoctis", "Feles Noctis", 1000, 60, "CustomLegendaryUndercity",
-            RACE_TAUREN, CLASS_DRUID, GENDER_FEMALE, { 40699, 44694 } },
-        // Simple GeekAce: female Blood Elf Paladin, shown with the other legendaries in Orgrimmar.
+            RACE_TAUREN, CLASS_WILDWALKER, GENDER_FEMALE, { 40699, 44694 } },
+        // Simple GeekAce: female Blood Elf Cultist (the Paladin archetype), shown with the other legendaries in
+        // Orgrimmar.
         { "simplegeekace", "Simple GeekAce", 1001, 60, "CustomLegendaryOrgrimmar",
-            RACE_BLOODELF, CLASS_PALADIN, GENDER_FEMALE, {} }
+            RACE_BLOODELF, CLASS_CULTIST, GENDER_FEMALE, {} }
     };
 
     SpecialDefinition const* SpecialFor(std::string const& account)
@@ -81,6 +83,50 @@ namespace
     uint32 PoolTime()
     {
         return static_cast<uint32>(GameTime::GetGameTime().count());
+    }
+
+    // Conquest of Azeroth gives its players twenty-one classes and the stock nine are not playable there. A
+    // resident created with a stock class shows a class character creation does not offer, and its trainers and
+    // spells are missing. Detect the realm by the class table rather than by config, so a realm keeps working when
+    // the module is installed without an updated configuration file.
+    bool RealmHasCoaClasses()
+    {
+        for (uint8 classId = CLASS_BARBARIAN; classId < MAX_CLASSES; ++classId)
+            if (sObjectMgr->GetPlayerInfo(RACE_HUMAN, classId))
+                return true;
+        return false;
+    }
+
+    // The classes a City Life resident may be created with on this realm.
+    std::vector<uint8> ResidentClasses()
+    {
+        std::vector<uint8> classes;
+        if (RealmHasCoaClasses())
+        {
+            for (uint8 classId = CLASS_BARBARIAN; classId < MAX_CLASSES; ++classId)
+                classes.push_back(classId);
+            return classes;
+        }
+        classes = {CLASS_WARRIOR, CLASS_ROGUE, CLASS_HUNTER, CLASS_PALADIN, CLASS_PRIEST,
+            CLASS_MAGE, CLASS_WARLOCK, CLASS_SHAMAN, CLASS_DRUID};
+        return classes;
+    }
+
+    // The specials are authored as an archetype pair: a Primalist for the Druid and a Cultist for the Paladin. A
+    // realm without the custom classes gets the stock counterpart, so the two keep the look they are known for.
+    uint8 SpecialClass(SpecialDefinition const& special)
+    {
+        if (RealmHasCoaClasses())
+            return special.Class;
+        switch (special.Class)
+        {
+            case CLASS_WILDWALKER:
+                return CLASS_DRUID;
+            case CLASS_CULTIST:
+                return CLASS_PALADIN;
+            default:
+                return special.Class;
+        }
     }
 
     std::string RandomHex(std::size_t bytes)
@@ -212,10 +258,22 @@ namespace CityLife
             "CityLife.Custom.Legendary.Classes", "Warrior,Rogue,Paladin");
         std::replace(classes.begin(), classes.end(), ',', ' ');
         std::istringstream classList(classes);
-        std::array<std::pair<char const*, uint8>, 10> const supported = {{{"WARRIOR", CLASS_WARRIOR},
+        // Both the WotLK and the Conquest of Azeroth names are accepted here; the realm decides which survive.
+        std::array<std::pair<char const*, uint8>, 31> const supported = {{{"WARRIOR", CLASS_WARRIOR},
             {"ROGUE", CLASS_ROGUE}, {"PALADIN", CLASS_PALADIN}, {"HUNTER", CLASS_HUNTER},
             {"PRIEST", CLASS_PRIEST}, {"DEATHKNIGHT", CLASS_DEATH_KNIGHT}, {"SHAMAN", CLASS_SHAMAN},
-            {"MAGE", CLASS_MAGE}, {"WARLOCK", CLASS_WARLOCK}, {"DRUID", CLASS_DRUID}}};
+            {"MAGE", CLASS_MAGE}, {"WARLOCK", CLASS_WARLOCK}, {"DRUID", CLASS_DRUID},
+            {"BARBARIAN", CLASS_BARBARIAN}, {"WITCHDOCTOR", CLASS_WITCH_DOCTOR},
+            {"FELSWORN", CLASS_DEMON_HUNTER}, {"WITCHHUNTER", CLASS_WITCH_HUNTER},
+            {"STORMBRINGER", CLASS_STORMBRINGER}, {"KNIGHTOFXOROTH", CLASS_FLESHWARDEN},
+            {"GUARDIAN", CLASS_GUARDIAN}, {"TEMPLAR", CLASS_MONK}, {"BLOODMAGE", CLASS_SON_OF_ARUGAL},
+            {"RANGER", CLASS_RANGER}, {"CHRONOMANCER", CLASS_CHRONOMANCER},
+            {"NECROMANCER", CLASS_NECROMANCER}, {"PYROMANCER", CLASS_PYROMANCER},
+            {"CULTIST", CLASS_CULTIST}, {"STARCALLER", CLASS_STARCALLER},
+            {"SUNCLERIC", CLASS_SUN_CLERIC}, {"TINKER", CLASS_TINKER}, {"VENOMANCER", CLASS_PROPHET},
+            {"REAPER", CLASS_REAPER}, {"PRIMALIST", CLASS_WILDWALKER},
+            {"RUNEMASTER", CLASS_SPIRIT_MAGE}}};
+        std::vector<uint8> const realmClasses = ResidentClasses();
         for (std::string token; classList >> token;)
         {
             std::string const value = Upper(token);
@@ -228,10 +286,20 @@ namespace CityLife
                 LOG_WARN("module", "[CityLife] Ignored unknown Legendary class '{}'.", token);
                 continue;
             }
+            if (std::find(realmClasses.begin(), realmClasses.end(), found->second) == realmClasses.end())
+            {
+                LOG_WARN("module", "[CityLife] Ignored Legendary class '{}'; it is not playable on this realm.",
+                    token);
+                continue;
+            }
             if (std::find(_legendaryClasses.begin(), _legendaryClasses.end(), found->second) ==
                 _legendaryClasses.end())
                 _legendaryClasses.push_back(found->second);
         }
+        // An empty list means every class the realm offers, not the stock nine.
+        if (_legendaryClasses.empty())
+            _legendaryClasses = realmClasses;
+
         sCityLifeLegendaryPersona.LoadConfig();
         for (auto& [guid, session] : _sessions)
             session.PersonaApplied = false;
@@ -248,6 +316,7 @@ namespace CityLife
             std::string hub = special.Hub;
             CharacterDatabase.EscapeString(hub);
             uint8 const level = static_cast<uint8>(std::min<uint32>(special.Level, std::max<uint32>(1, maxLevel)));
+            uint8 const specialClass = SpecialClass(special);
             if (existing)
             {
                 Field* fields = existing->Fetch();
@@ -255,7 +324,7 @@ namespace CityLife
                     CharacterDatabase.DirectExecute(
                         "UPDATE city_life_custom_bot SET hub_name='{}',hub_slot={},target_level={},race={},class={},role={} "
                         "WHERE id={} AND owner='CityLife-v1' AND character_guid=0",
-                        hub, special.Slot, level, special.Race, special.Class,
+                        hub, special.Slot, level, special.Race, specialClass,
                         static_cast<uint8>(CustomRole::Legendary), fields[0].Get<uint32>());
                 else
                     CharacterDatabase.DirectExecute(
@@ -268,7 +337,7 @@ namespace CityLife
                 "INSERT INTO city_life_custom_bot (owner,account_name,owner_token,hub_name,hub_slot,target_level,"
                 "race,class,role) VALUES ('{}','{}','{}','{}',{},{},{},{},{})",
                 PoolOwner, special.Account, RandomHex(16), hub, special.Slot, level,
-                special.Race, special.Class, static_cast<uint8>(CustomRole::Legendary));
+                special.Race, specialClass, static_cast<uint8>(CustomRole::Legendary));
             LOG_INFO("module", "[CityLife] Registered the special legendary {} for {}.", special.Name, special.Hub);
         }
     }
@@ -334,6 +403,15 @@ namespace CityLife
                     entry.Blocked = true;
                     LOG_ERROR("module", "[CityLife] Invalid internal Custom bot registry row {}; left untouched.",
                         entry.Id);
+                }
+                // A row written before the realm dropped the stock classes would recreate a character no player
+                // can roll. Keep the row (and its character) but never log it in again; delete the row to replace it.
+                if (!entry.Blocked && RealmHasCoaClasses() && !IsAscensionClass(entry.Class))
+                {
+                    entry.Blocked = true;
+                    LOG_ERROR("module", "[CityLife] Custom bot registry row {} ({}) uses the stock class {} on this "
+                        "realm; delete the row and character {} to let CityLife create a playable one.",
+                        entry.Id, entry.AccountName, static_cast<uint32>(entry.Class), entry.Guid);
                 }
                 if (Record const* old = FindRecord(entry.Guid))
                 {
@@ -536,10 +614,9 @@ namespace CityLife
         std::vector<std::pair<uint8, uint8>> combinations;
         std::array<uint8, 10> const races = {RACE_HUMAN, RACE_ORC, RACE_DWARF, RACE_NIGHTELF,
             RACE_UNDEAD_PLAYER, RACE_TAUREN, RACE_GNOME, RACE_TROLL, RACE_BLOODELF, RACE_DRAENEI};
-        std::array<uint8, 9> const classes = {CLASS_WARRIOR, CLASS_ROGUE, CLASS_HUNTER, CLASS_PALADIN,
-            CLASS_PRIEST, CLASS_MAGE, CLASS_WARLOCK, CLASS_SHAMAN, CLASS_DRUID};
+        std::vector<uint8> const residentClasses = ResidentClasses();
         std::vector<uint8> const allowedClasses = request.Role == CustomRole::Legendary ?
-            _legendaryClasses : std::vector<uint8>(classes.begin(), classes.end());
+            _legendaryClasses : residentClasses;
         for (uint8 race : races)
         {
             TeamSide const team = Player::TeamIdForRace(race) == TEAM_ALLIANCE ?

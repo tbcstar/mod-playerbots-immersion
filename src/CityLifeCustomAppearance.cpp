@@ -470,7 +470,9 @@ namespace CityLife
         }
         else if (role == CustomRole::Legendary)
         {
-            auto found = _legendaryOutfits.find(player->getClass());
+            // The authored outfits are the WotLK class sets. A Conquest of Azeroth class wears the set of the stock
+            // class it descends from (its archetype), which is the only outfit data this module ships.
+            auto found = _legendaryOutfits.find(GetLegacyClassForCustomClass(Classes(player->getClass())));
             if (found != _legendaryOutfits.end())
                 for (Outfit const& outfit : found->second)
                     if (IsOutfitUsable(player, outfit))
@@ -503,7 +505,9 @@ namespace CityLife
     {
         if (!_databaseReady)
             return false;
-        auto found = _legendaryOutfits.find(classId);
+        // Conquest of Azeroth classes reuse the outfit of their WotLK archetype; the stock classes resolve to
+        // themselves, so a realm without custom classes keeps its old behaviour.
+        auto found = _legendaryOutfits.find(GetLegacyClassForCustomClass(Classes(classId)));
         if (found == _legendaryOutfits.end())
             return false;
         return std::any_of(found->second.begin(), found->second.end(), [level](Outfit const& outfit)

@@ -114,9 +114,11 @@ identities for the additional slots. Each keeps a deterministic position around 
 Turning FixedIdentity off permits normal eligible candidates.
 
 Two hand-authored specials are always created when
-`CityLife.Custom.Legendary.Special.Enable = 1`: **Feles Noctis** (female Tauren Druid in
-Undercity, with keepsakes 40699 and 44694) and **Simple GeekAce** (female Blood Elf Paladin in
-Orgrimmar). Both keep their own gear and also use the ordinary `legendary` chatter. Their extra,
+`CityLife.Custom.Legendary.Special.Enable = 1`: **Feles Noctis** (female Tauren Primalist in
+Undercity, with keepsakes 40699 and 44694) and **Simple GeekAce** (female Blood Elf Cultist in
+Orgrimmar). Both keep their own gear and also use the ordinary `legendary` chatter. On a realm
+without the custom classes the two are created as the Druid and the Paladin instead, because the
+stock classes are the only playable ones there. Their extra,
 sarcastic beta-tester lines live in the `legendary_feles` and `legendary_simplegeekace` groups of
 `city_life_custom_chat` and are selected in addition to the normal legendary lines. Ambient lines
 require a real player within `CityLife.Custom.Chat.Range`; while nobody is listening the bot checks
