@@ -40,10 +40,11 @@ together with `mod-playerbots`.
 Follow the [combined installation and update guide](../README.md#installation). For a fresh setup:
 
 1. Install the combined folder at `azerothcore-wotlk/modules/mod-playerbots-city-life`.
-2. Apply `data/sql/manual/world_pvp_life.sql` from that folder to the **WORLD** database.
+2. `data/sql/db-world/2026_12_03_09_pvp_life.sql` is applied automatically by the worldserver
+   database updater on its next start (recorded in `updates`); no manual import is needed.
 3. Use `conf/mod_playerbots_immersion.conf.dist` as the single template for
    `mod_playerbots_immersion.conf`. All `PvPLife.*` keys remain unchanged inside that file.
-   Apply `data/sql/manual/world_pvp_life_locations.sql` for the seven optional new hotspots.
+   `2026_12_03_10_pvp_life_locations.sql` adds the seven optional new hotspots automatically too.
 4. Re-run CMake, rebuild the server, then start worldserver and check for `[PvPLife]` log messages.
 
 `PvPLife.Enable = 1` remains the default. Set `PvPLife.Enable = 0` to disable all PvP Life activity

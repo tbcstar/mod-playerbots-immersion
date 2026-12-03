@@ -1,5 +1,8 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life
--- Apply to the AzerothCore WORLD database.
+-- The database updater applies this file to the AzerothCore WORLD database.
 
 CREATE TABLE IF NOT EXISTS `city_life_hub` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -35,7 +38,10 @@ CREATE TABLE IF NOT EXISTS `city_life_spot` (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Re-seed guard: the bundled hubs and their spots are replaced, never duplicated.
 -- Re-applicable seed hubs. Config values override default_population at runtime.
+DELETE FROM `city_life_hub` WHERE `name` IN ('Stormwind', 'Orgrimmar', 'Ironforge', 'Undercity', 'Darnassus', 'ThunderBluff', 'Exodar', 'Silvermoon', 'Shattrath', 'Dalaran', 'WintergraspAlliance', 'WintergraspHorde', 'Gadgetzan', 'Goldshire', 'HonorHold', 'Thrallmar', 'BootyBay', 'Darkshire', 'RebelCamp', 'ValianceKeep', 'WarsongHold', 'RebelCampQuesting', 'FarshireQuesting', 'WarsongHoldQuesting', 'Stormwind');
+
 INSERT INTO `city_life_hub`
 (`name`,`enabled`,`team`,`min_level`,`max_level`,`map_id`,`default_population`,`priority`)
 VALUES
@@ -79,7 +85,9 @@ WHERE `hub`.`name` IN
 
 -- Coordinates are based on AzerothCore 3.3.5 game_tele and service NPC/gameobject positions.
 -- Use .citylife spot add in game to tune a point for a different navmesh or custom world database.
-INSERT INTO `city_life_spot`
+DELETE FROM `city_life_spot` WHERE `hub_id` IN (SELECT `id` FROM `city_life_hub` WHERE `name` IN ('Stormwind', 'Orgrimmar', 'Ironforge', 'Undercity', 'Darnassus', 'ThunderBluff', 'Exodar', 'Silvermoon', 'Shattrath', 'Dalaran', 'WintergraspAlliance', 'WintergraspHorde', 'Gadgetzan', 'Goldshire', 'HonorHold', 'Thrallmar', 'BootyBay', 'Darkshire', 'RebelCamp', 'ValianceKeep', 'WarsongHold', 'RebelCampQuesting', 'FarshireQuesting', 'WarsongHoldQuesting', 'Stormwind'));
+
+INSERT IGNORE INTO `city_life_spot`
 (`hub_id`,`name`,`category`,`enabled`,`x`,`y`,`z`,`o`,`radius`,`weight`)
 SELECT `hub`.`id`,`seed`.`spot_name`,`seed`.`category`,1,`seed`.`x`,`seed`.`y`,`seed`.`z`,`seed`.`o`,
        `seed`.`radius`,`seed`.`weight`

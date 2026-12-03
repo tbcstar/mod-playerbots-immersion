@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- PvP Life 玩家可见喊话文案的中文化（WORLD）。
 -- 只改 pvp_life_chat.text，不改 id、activity_type、channel、speaker_team、weight、enabled，
 -- 因此可安全重复执行：每行以英文原文作守卫，第一次执行后中文已就位，再次执行不会再匹配任何行。

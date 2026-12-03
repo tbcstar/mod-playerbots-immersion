@@ -118,12 +118,13 @@ bots. These examples describe population budgets, not measured hardware requirem
 ## Installation and migration
 
 1. Keep the existing City Life base WORLD tables.
-2. Apply `world_city_life_custom.sql` to WORLD for the historical fishing hubs/chat, and both
-   `characters_city_life_custom.sql` and `characters_city_life_custom_bots.sql` to CHARACTERS
-   if these were not installed previously.
-3. Apply `data/sql/manual/world_city_life_fishing.sql` to WORLD. It adds the expanded locations
-   and named anchors without replacing existing named settings or character records.
-4. Apply `world_city_life_fishing_spacing.sql` to WORLD to move an older default Stormwind
+2. `2026_12_03_01_city_life_custom.sql` (WORLD) and the two `db-characters/2026_12_03_*` files are
+   applied automatically by the database updater; they add the historical fishing hubs/chat and the
+   Custom character tables if these were not installed previously.
+3. `data/sql/db-world/2026_12_03_03_city_life_fishing.sql` is applied automatically as well. It
+   adds the expanded locations and named anchors without replacing existing named settings or
+   character records.
+4. `2026_12_03_04_city_life_fishing_spacing.sql` moves an older default Stormwind
    trainer anchor 3 yards sideways. Customized positions are preserved. Point-only changes
    need `.citylife reload` or a restart, without rebuilding the module.
 5. Use the matching rebuilt module and the updated single configuration file, then restart

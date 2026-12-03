@@ -1,5 +1,8 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life: custom city characters and conversations.
--- Apply manually to WORLD after world_city_life.sql. No CHARACTER or AUTH changes.
+-- The database updater applies this file after 2026_12_03_00_city_life.sql. No CHARACTER or AUTH changes.
 -- Additive, rerunnable seed: existing named hubs/spots and chat IDs are preserved.
 -- Custom hubs start with database enabled=0 for older binaries. The new Custom config
 -- controls them explicitly and enables every bundled role by default.

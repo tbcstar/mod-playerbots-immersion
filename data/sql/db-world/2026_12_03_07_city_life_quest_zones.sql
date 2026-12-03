@@ -1,6 +1,12 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life: add town residents and separate outdoor quest populations to an existing installation.
--- Apply manually to the AzerothCore WORLD database after world_city_life.sql has created the tables.
+-- The database updater applies this file after 2026_12_03_00_city_life.sql has created the tables.
 -- This additive upgrade preserves all existing hub settings and spots, including customized new hubs.
+
+-- Re-seed guard: these bundled hubs and their spots are replaced, never duplicated.
+DELETE FROM `city_life_hub` WHERE `name` IN ('BootyBay', 'Darkshire', 'RebelCamp', 'ValianceKeep', 'WarsongHold', 'RebelCampQuesting', 'FarshireQuesting', 'WarsongHoldQuesting');
 
 INSERT INTO `city_life_hub`
 (`name`,`enabled`,`team`,`min_level`,`max_level`,`map_id`,`default_population`,`priority`)
@@ -18,6 +24,8 @@ ON DUPLICATE KEY UPDATE `id`=`city_life_hub`.`id`;
 -- Town centers: data/sql/base/db_world/game_tele.sql, named locations matching each city hub.
 -- Service/questgiver spots: creature.sql, NPC entries 15677,8123,6790,2409,733,770,25235,25279,26083.
 -- Booty Bay has stacked decks; keep the seeded radii small until checking your own navmesh in game.
+DELETE FROM `city_life_spot` WHERE `hub_id` IN (SELECT `id` FROM `city_life_hub` WHERE `name` IN ('BootyBay', 'Darkshire', 'RebelCamp', 'ValianceKeep', 'WarsongHold', 'RebelCampQuesting', 'FarshireQuesting', 'WarsongHoldQuesting'));
+
 INSERT INTO `city_life_spot`
 (`hub_id`,`name`,`category`,`enabled`,`x`,`y`,`z`,`o`,`radius`,`weight`)
 SELECT `hub`.`id`,`seed`.`spot_name`,`seed`.`category`,1,`seed`.`x`,`seed`.`y`,`seed`.`z`,`seed`.`o`,

@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life / PvP Life 玩家可见聊天文案的中文化（WORLD）。
 -- 只改 city_life_custom_chat.text，不改 id、权重、频道、阵营、开关，因此可安全重复执行：
 -- 每行以英文原文作守卫，第一次执行后中文已就位，再次执行不会再匹配任何行。

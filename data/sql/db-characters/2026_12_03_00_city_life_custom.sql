@@ -1,4 +1,7 @@
--- Apply to the CHARACTERS database, never WORLD.
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-characters). Re-running this file is safe.
+
+-- The database updater applies this file to the CHARACTERS database, never WORLD.
 -- Keep this table until every borrowed outfit has been recovered. Rows are transient recovery data.
 -- Re-running this file preserves in-progress equipment journals.
 CREATE TABLE IF NOT EXISTS `city_life_custom_equipment` (

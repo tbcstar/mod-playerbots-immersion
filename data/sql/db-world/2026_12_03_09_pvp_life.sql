@@ -1,5 +1,8 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- PvP Life
--- Apply to the AzerothCore WORLD database.
+-- The database updater applies this file to the AzerothCore WORLD database.
 
 CREATE TABLE IF NOT EXISTS `pvp_life_zone` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -86,6 +89,9 @@ VALUES
 ('ForTheHorde_Stormwind',1,2,1,0,70,80,0, -9465.0,64.0,56.0,0.0, -8830.0,622.0,94.0,0.0, 6,14,6,14,15,25,100,3600,0,0,1),
 ('ForTheAlliance_Orgrimmar',1,3,0,1,70,80,1, 1915.0,-4755.0,40.0,0.0, 1500.0,-4415.0,22.0,0.0, 6,14,6,14,15,25,100,3600,0,0,1);
 
+DELETE FROM `pvp_life_chat` WHERE `activity_type` IN (2,3);
+
+-- Idempotent re-run: the seeded Horde/Alliance callouts are replaced, never duplicated.
 DELETE FROM `pvp_life_chat` WHERE `activity_type` IN (2,3);
 
 INSERT INTO `pvp_life_chat`

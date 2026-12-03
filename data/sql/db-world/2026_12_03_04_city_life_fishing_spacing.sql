@@ -1,4 +1,7 @@
--- Fishing Life: leave Stormwind's fishing trainer clear. Apply manually to WORLD.
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
+-- Fishing Life: leave Stormwind's fishing trainer clear. The database updater applies this file to WORLD.
 -- Move only the original bundled CustomAnchor, 3 yards sideways from Arnold Leland.
 -- Administrator-customized coordinates/radii and all NPC spawns remain untouched.
 -- Rerunnable: the old-coordinate guard no longer matches after the first application.

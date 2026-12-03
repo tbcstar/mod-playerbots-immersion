@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life: remove the quest hubs of the former quest system.
 -- The normal Playerbots now do the questing; the city hubs stay untouched.
 

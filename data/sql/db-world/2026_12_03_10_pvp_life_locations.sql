@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- Optional PvP Life locations for the WORLD database.
 -- Apply world_pvp_life.sql first. New locations are disabled in both SQL and the unified configuration.
 -- Set PvPLife.Zone.<name>.Enable = 1 in the unified configuration to enable a new location.

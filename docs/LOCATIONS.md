@@ -18,7 +18,7 @@ set it to `1` to activate enabled quest hubs. Town residents and questers are in
 
 ## Additional towns
 
-Apply `data/sql/manual/world_city_life_locations.sql`. These new hubs default to Enable = 0.
+`data/sql/db-world/2026_12_03_06_city_life_locations.sql` is applied automatically by the database updater. These new hubs default to Enable = 0.
 
 | Config hub name | Faction | Requested residents |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ they do not guarantee every quest in a zone is suitable for autonomous bots.
 
 ## Additional PvP hotspots
 
-Apply `data/sql/manual/world_pvp_life_locations.sql`. These new zones default to Enable = 0.
+`data/sql/db-world/2026_12_03_10_pvp_life_locations.sql` is applied automatically by the database updater. These new zones default to Enable = 0.
 MinPopulation/MaxPopulation are totals for both teams. Rally and target are separate
 ground positions chosen from existing NPC patrols or spawns.
 

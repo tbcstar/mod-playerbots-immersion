@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life: Fishing Life shore locations. Created by iCore.
 -- Apply manually to WORLD after world_city_life.sql (and world_city_life_custom.sql on existing installs).
 -- Additive and rerunnable: existing named hubs, populations, enabled values and coordinates are preserved.

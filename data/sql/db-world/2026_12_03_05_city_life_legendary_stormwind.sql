@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life: move the original Stormwind Legendary group closer to the plaza tree.
 -- Apply manually to WORLD after world_city_life_custom.sql.
 -- In-game GM GPS, map 0 / phase 1, captured 2026-10-21; all slots share this facing.

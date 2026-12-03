@@ -7,11 +7,13 @@ section and switch, independent of `CityLife.Custom.Enable`.
 
 ## Installation and updates
 
-Apply `data/sql/manual/world_city_life_custom.sql` to WORLD after `world_city_life.sql`, and apply
-both `data/sql/manual/characters_city_life_custom.sql` and
-`data/sql/manual/characters_city_life_custom_bots.sql` to CHARACTERS. Use the matching updated binary
-and the sole `mod_playerbots_immersion.conf` file. The additive seeds preserve existing named
-records and Custom chat IDs when rerun. Back up your configuration and databases before updating.
+`data/sql/db-world/2026_12_03_01_city_life_custom.sql` and
+`data/sql/db-characters/2026_12_03_00_city_life_custom.sql` plus
+`data/sql/db-characters/2026_12_03_01_city_life_custom_bots.sql` are applied automatically by the
+worldserver database updater on its next start and recorded in the `updates` table; no manual
+import is needed. They run after `2026_12_03_00_city_life.sql`, and their additive seeds preserve
+existing named records and Custom chat IDs when rerun. Use the matching updated binary and the sole
+`mod_playerbots_immersion.conf` file. Back up your configuration and databases before updating.
 
 The historical WORLD file adds 13 role hubs, including the three original fishing hubs,
 their anchors and ambient chat data. Those fishing hubs now belong to Fishing Life; their

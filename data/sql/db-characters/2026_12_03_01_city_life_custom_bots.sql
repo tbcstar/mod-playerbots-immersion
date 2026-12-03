@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-characters). Re-running this file is safe.
+
 -- City Life owns only rows with owner='CityLife-v1' in this internal registry.
 -- Apply to the CHARACTERS database before enabling automatic missing-bot creation.
 -- Operational settings belong in mod_playerbots_city_life.conf, not in this table.

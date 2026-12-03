@@ -1,3 +1,6 @@
+-- Applied automatically by the worldserver database updater through the module SQL directory
+-- (modules/mod-playerbots-immersion/data/sql/db-world). Re-running this file is safe.
+
 -- City Life: optional additional social hubs and separate faction quest populations.
 -- Apply manually to WORLD after world_city_life.sql has created the existing tables.
 -- Rerunnable additive data only: existing named hubs and spots are never modified or deleted.

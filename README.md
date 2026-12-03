@@ -64,7 +64,7 @@ including Ironforge, Dalaran, faction capitals, ports, tuskarr villages and Wint
 Fishers spread between waterfront anchors, check reachable water before placement/casting,
 and pause at Wintergrasp during battles by default. They display a fishing pole and cast;
 they do not farm loot. Missing participants can use a separate, bounded Fishing Life bot pool.
-Apply the additive `data/sql/manual/world_city_life_fishing.sql` update once and use the new
+The additive `data/sql/db-world/2026_12_03_03_city_life_fishing.sql` update is applied automatically by the database updater; use the new
 binary/config. Existing fishing characters and recovery records are retained.
 See [Fishing Life locations and settings](docs/FISHING_LIFE.md).
 
@@ -169,21 +169,30 @@ The bundled faction-specific Wintergrasp hubs maintain their own reserved popula
 
 1. Install `mod-playerbots-immersion` in the core's `modules` directory. Move the former standalone
    `mod-playerbots-pvp-life` folder outside `modules`, so it is not compiled a second time.
-2. For a fresh installation, apply `data/sql/manual/world_city_life.sql` to the WORLD database.
-   Apply `data/sql/manual/world_pvp_life.sql` only if you enable PvP (it is off by default). To run
-   without PvP, keep `PvPLife.Enable = 0`; its tables are not required while that component is disabled.
-3. Apply `data/sql/manual/world_city_life_locations.sql` to add the optional city/quest locations.
-   If you installed the PvP base tables, also apply `data/sql/manual/world_pvp_life_locations.sql`.
-   Skip the latter on installations without PvP tables. These additive files preserve existing
-   named records and customizations and can be rerun safely.
-4. For the default-on Custom features, apply `data/sql/manual/world_city_life_custom.sql` to WORLD
-   and both `data/sql/manual/characters_city_life_custom.sql` and
-   `data/sql/manual/characters_city_life_custom_bots.sql` to CHARACTERS. These add Custom data,
-   equipment recovery and a managed-character registry; installation does not modify inventories.
-   `world_city_life_legendary_stormwind.sql` updates the older default Stormwind Legendary plaza position/facing.
-5. Apply `data/sql/manual/world_city_life_fishing.sql` to WORLD for the expanded Fishing Life
-   locations. It preserves the original fishing hub identities and adds new named anchors.
-   Apply `world_city_life_fishing_spacing.sql` for clearance around the original Stormwind trainer point.
+2. The module's SQL ships as database-updater files: `data/sql/db-world/*.sql` for the WORLD
+   database and `data/sql/db-characters/*.sql` for the CHARACTERS database. The worldserver applies
+   them automatically on its next start and records them in the `updates` table, so no manual
+   `mysql` import is needed. `2026_12_03_00_city_life.sql` creates the City Life tables and seed
+   records, `2026_12_03_01_city_life_custom.sql` the Custom chat/role data,
+   `2026_12_03_03_city_life_fishing.sql` the Fishing Life anchors and
+   `2026_12_03_09_pvp_life.sql` the PvP Life tables (only needed when `PvPLife.Enable = 1`).
+   The files are ordered and idempotent: hubs use their unique name, spots their `(hub_id, name)`
+   key, and the bundled PvP callouts are replaced by activity type before they are re-seeded.
+3. The optional files in the same directories are applied automatically as well:
+   `2026_12_03_06_city_life_locations.sql` and `2026_12_03_10_pvp_life_locations.sql` add the
+   optional city/PvP locations, `2026_12_03_07_city_life_quest_zones.sql` adds the town and
+   outdoor quest populations to installations that predate them, and
+   `2026_12_03_08_city_life_remove_questing.sql` removes the former quest hubs while leaving the
+   city hubs untouched. `2026_12_03_02_city_life_custom_zhcn.sql` and
+   `2026_12_03_11_pvp_life_chat_zhcn.sql` write the Chinese chat texts for the localized server.
+   If the tables already exist with your own data, the files keep it: they only add missing named
+   rows and rewrite the bundled rows.
+4. `data/sql/db-characters/2026_12_03_00_city_life_custom.sql` and
+   `2026_12_03_01_city_life_custom_bots.sql` add the Custom equipment recovery table and the managed
+   character registry; they never modify character inventories.
+5. `2026_12_03_04_city_life_fishing_spacing.sql` keeps the original Stormwind fishing trainer clear,
+   and `2026_12_03_05_city_life_legendary_stormwind.sql` moves the older default Stormwind Legendary
+   plaza position to the recent one.
 6. Copy `conf/mod_playerbots_immersion.conf.dist` to your worldserver modules configuration area as
    `mod_playerbots_immersion.conf`. This is the only distributed module config. All old `CityLife.*`
    and `PvPLife.*` names and values are retained, except former `CityLife.Custom.Fishing.*`
@@ -223,15 +232,12 @@ Duplicate keys follow the core's existing precedence: first occurrence within a 
 the former PvP file takes precedence over the former City file. Values are not printed by the tool.
 
 Existing `pvp_life_zone`, `pvp_life_chat`, `city_life_hub` and `city_life_spot` data remain compatible.
-If you previously used only City Life, apply `world_pvp_life.sql` once before the PvP location update,
-or set `PvPLife.Enable = 0` and skip both PvP SQL files. If you previously used only PvP Life,
-apply `world_city_life.sql` once to create the missing City tables before the City updates.
-Apply a component's base seed only when its tables do not exist; preserve the installed component's data.
-Apply the two `*_locations.sql` files for optional geographic additions,
-`world_city_life_custom.sql` and `characters_city_life_custom*.sql` for Custom features, and
-`world_city_life_fishing.sql` for Fishing Life. Do not reapply full base seed scripts over
-customized data. Installations predating the three original quest hubs can also
-apply `world_city_life_quest_zones.sql` once before the new locations file.
+The updater files in `data/sql/db-world/` and `data/sql/db-characters/` supersede the former
+`data/sql/manual/` imports: apply nothing by hand, restart worldserver and the files are recorded in
+the `updates` table. If you previously used only City Life, the PvP files can stay unapplied while
+`PvPLife.Enable = 0`; if you previously used only PvP Life, the City base file creates the missing
+tables and seeds. The updater never reapplies a file it already recorded, and every file is written
+to be safe on a manual rerun as well (see each file's header).
 
 ### Configuration precedence and activation
 
