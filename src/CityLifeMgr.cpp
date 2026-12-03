@@ -22,6 +22,7 @@
 #include "DBCStores.h"
 #include "GameTime.h"
 #include "Group.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
 #include "MapMgr.h"
@@ -38,6 +39,7 @@
 #include "SharedDefines.h"
 #include "World.h"
 #include "WorldSession.h"
+#include "WorldSessionMgr.h"
 
 #include <algorithm>
 #include <cctype>
@@ -297,6 +299,9 @@ namespace CityLife
             sConfigMgr->GetOption<uint32>("CityLife.Population.MaxTotal", 300), 1, 2000);
         _maxChangesPerTick = std::clamp<uint32>(
             sConfigMgr->GetOption<uint32>("CityLife.Population.MaxChangesPerTick", 3), 1, 50);
+        _yieldToQueuedPlayers = sConfigMgr->GetOption<bool>("CityLife.Population.YieldToPlayers", true);
+        _yieldSeconds = std::clamp<uint32>(
+            sConfigMgr->GetOption<uint32>("CityLife.Population.YieldSeconds", 180), 30, 3600);
 
         _timeScaling = sConfigMgr->GetOption<bool>("CityLife.Time.Enable", true);
         _morningMultiplier = std::min<uint32>(200,
@@ -1174,6 +1179,8 @@ namespace CityLife
 
     void Manager::MaintainPopulation()
     {
+        if (_yieldUntil > GameTimeSeconds())
+            return;
         RemoveUnavailableResidents();
         sCityLifeCustomBotPool.SyncHubs(EffectiveHubs());
 
@@ -1312,6 +1319,40 @@ namespace CityLife
             resident = std::move(destination);
             return;
         }
+    }
+
+    // A real player who queues for a random dungeon needs bots to fill the group: hand the city's
+    // residents back to the random-bot pool instead of keeping them on display.
+    bool Manager::HasQueuedRealPlayer() const
+    {
+        for (auto const& pair : sWorldSessionMgr->GetAllSessions())
+        {
+            WorldSession* session = pair.second;
+            if (!session)
+                continue;
+            Player* player = session->GetPlayer();
+            if (!player || !player->IsInWorld() || GET_PLAYERBOT_AI(player))
+                continue;
+            if (sLFGMgr->GetState(player->GetGUID()) == lfg::LFG_STATE_QUEUED)
+                return true;
+        }
+        return false;
+    }
+
+    void Manager::YieldToQueuedPlayers()
+    {
+        if (!_yieldToQueuedPlayers || !HasQueuedRealPlayer())
+            return;
+
+        if (!_residents.empty())
+        {
+            size_t const released = _residents.size();
+            ReleaseAll(false);
+            LOG_INFO("module", "[CityLife] {} residents released: a real player is queued for LFG",
+                released);
+        }
+
+        _yieldUntil = GameTimeSeconds() + _yieldSeconds;
     }
 
     void Manager::MaintainResidents()
@@ -1763,6 +1804,7 @@ namespace CityLife
         }
 
         _timerMs = _tickSeconds * IN_MILLISECONDS;
+        YieldToQueuedPlayers();
         MaintainPopulation();
         MaintainResidents();
     }

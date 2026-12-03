@@ -68,6 +68,8 @@ namespace CityLife
         void MaintainPopulation();
         void MaintainResidents();
         void MaintainCustomResidents();
+        void YieldToQueuedPlayers();
+        bool HasQueuedRealPlayer() const;
         void UpdateSocialResidents();
         void UpdateHumanBehaviorResidents();
         void RelocateResident(Resident& resident, Hub const& hub);
@@ -116,6 +118,11 @@ namespace CityLife
         bool _returnBots = true;
         uint32 _maxTotalPopulation = 300;
         uint32 _maxChangesPerTick = 3;
+        // Give the city's residents back to the random-bot pool while a real player is
+        // queued for LFG, so the LFG fill can take them instead of waiting for free bots.
+        bool _yieldToQueuedPlayers = true;
+        uint32 _yieldSeconds = 180;
+        uint32 _yieldUntil = 0;
 
         bool _timeScaling = true;
         uint32 _morningMultiplier = 60;
