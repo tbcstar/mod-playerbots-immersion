@@ -11,6 +11,8 @@
 #include <mutex>
 #include <unordered_map>
 
+#include "CoaBotAccountGuard.h"
+
 namespace PlayerbotsLife
 {
     enum class ReservationOwner : std::uint8_t
@@ -41,6 +43,15 @@ namespace PlayerbotsLife
 
     inline bool TryReserve(std::uint32_t guidLow, ReservationOwner owner)
     {
+        // Hard CoA rule (2026-12-04): only a character of a bot account may be reserved as a Life bot; a player
+        // character is never taken over by CityLife / PvPLife / CustomLife.
+        if (!IsBotCharacter(guidLow))
+        {
+            LOG_ERROR("playerbots", "CoA: refusing to reserve character {} as a Life bot (owner {}): not a bot account",
+                      guidLow, static_cast<std::uint32_t>(owner));
+            return false;
+        }
+
         ReservationRegistry& registry = GetReservationRegistry();
         std::lock_guard<std::mutex> lock(registry.Mutex);
         auto const [entry, inserted] = registry.Owners.emplace(guidLow, owner);
