@@ -11,6 +11,7 @@
 #include "Config.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
+#include "QueryResult.h"
 
 #include <cctype>
 #include <cstdint>
