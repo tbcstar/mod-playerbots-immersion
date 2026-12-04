@@ -254,8 +254,10 @@ namespace CityLife
         _lastWorkAt = 0;
 
         _legendaryClasses.clear();
+        // The CoA classes of the conf (12,18,24); the realm still drops what it does not offer, and an empty list
+        // means every class the realm offers.
         std::string classes = sConfigMgr->GetOption<std::string>(
-            "CityLife.Custom.Legendary.Classes", "Warrior,Rogue,Paladin");
+            "CityLife.Custom.Legendary.Classes", "12,18,24");
         std::replace(classes.begin(), classes.end(), ',', ' ');
         std::istringstream classList(classes);
         // Both the WotLK and the Conquest of Azeroth names are accepted here; the realm decides which survive.
