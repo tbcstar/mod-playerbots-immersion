@@ -53,6 +53,16 @@ CityLife.StartupDelaySeconds = 90
 # 人口/行为管理器的间隔。数值越小反应越快，但更吃 CPU。
 CityLife.TickSeconds = 10
 
+# 新手村城镇：起始区域（含 CoA 自定义区域 10138/10139/10140/10143/10144/10146/10197）里的据点只收
+# 等级不高于 MaxLevel 的居民。比这更高的机器人不会被选进 Brill、Razor Hill、Goldshire 这类城镇，
+# 已经在里面的会在下一次 tick 被释放回原处；主城、LFG 补位和战场补位不受影响。
+# 判定只看区域 ID（起始区域 1/12/14/85/141/215/3430/3524 与上述村庄区域），与 mod-playerbots 的
+# AiPlayerbot.CoaWorld.StartingArea.VillageMaxLevel 保持同一口径。
+CityLife.NewbieTown.Enable = 1
+CityLife.NewbieTown.MaxLevel = 10
+# 同一个机器人两次“被挡在新手村外”事件的间隔（秒），避免刷屏。
+CityLife.NewbieTown.NoticeSeconds = 300
+
 # 机器人挑选与释放
 
 # 从 mod-playerbots 读取随机机器人的账号前缀与登录延迟。

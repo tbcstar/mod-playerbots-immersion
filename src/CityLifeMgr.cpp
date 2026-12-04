@@ -10,6 +10,7 @@
 #include "CityLifeCustomBotPool.h"
 #include "CityLifeCustomSocial.h"
 #include "CityLifeHumanBehavior.h"
+#include "CityLifeNewbieVillages.h"
 #include "LifeBotReservation.h"
 #include "CoaWorldShield.h"
 #include "CoaChatBridge.h"
@@ -37,6 +38,7 @@
 #include "Random.h"
 #include "RandomPlayerbotMgr.h"
 #include "SharedDefines.h"
+#include "StringFormat.h"
 #include "World.h"
 #include "WorldSession.h"
 #include "WorldSessionMgr.h"
@@ -293,6 +295,11 @@ namespace CityLife
         _botAccountMax = sConfigMgr->GetOption<uint32>("CityLife.Bots.AccountMax", 0);
         _botQueryLimit = std::max<uint32>(50, sConfigMgr->GetOption<uint32>("CityLife.Bots.QueryLimit", 500));
         _skipGroupedBots = sConfigMgr->GetOption<bool>("CityLife.Bots.SkipGrouped", true);
+        _newbieTownRule = sConfigMgr->GetOption<bool>("CityLife.NewbieTown.Enable", true);
+        _newbieTownMaxLevel = std::clamp<uint8>(sConfigMgr->GetOption<uint32>("CityLife.NewbieTown.MaxLevel", 10), 1, 60);
+        _newbieTownNoticeSeconds = sConfigMgr->GetOption<uint32>("CityLife.NewbieTown.NoticeSeconds", 300);
+        _newbieTownHubCache.clear();
+        _newbieTownNotified.clear();
         _respectPlayerbotActivity = sConfigMgr->GetOption<bool>("CityLife.Bots.RespectPlayerbotActivity", false);
         _returnBots = sConfigMgr->GetOption<bool>("CityLife.Bots.ReturnWhenReleased", true);
         _maxTotalPopulation = std::clamp<uint32>(
@@ -688,10 +695,61 @@ namespace CityLife
             [&](Resident const& resident) { return resident.Bot.GuidLow == guidLow; });
     }
 
+    bool Manager::IsNewbieTownHub(Hub const& hub) const
+    {
+        auto known = _newbieTownHubCache.find(hub.Id);
+        if (known != _newbieTownHubCache.end())
+            return known->second == 1;
+
+        bool newbie = false;
+        for (Spot const& spot : hub.Spots)
+        {
+            uint32 const areaId = sMapMgr->GetAreaId(PHASEMASK_NORMAL, hub.MapId, spot.X, spot.Y, spot.Z);
+            uint32 const zoneId =
+                sMapMgr->GetZoneId(PHASEMASK_NORMAL, WorldLocation(hub.MapId, spot.X, spot.Y, spot.Z, 0.0f));
+            bool const village = NewbieVillages::IsVillageArea(areaId) ||
+                (!NewbieVillages::IsCityArea(areaId) && !NewbieVillages::IsCityArea(zoneId) &&
+                    !NewbieVillages::IsCitySpot(hub.MapId, spot.X, spot.Y) &&
+                    (NewbieVillages::IsStartingZone(zoneId) || NewbieVillages::NearStart(hub.MapId, spot.X, spot.Y)));
+            if (village)
+            {
+                newbie = true;
+                break;
+            }
+        }
+        _newbieTownHubCache[hub.Id] = newbie ? 1 : 0;
+        return newbie;
+    }
+
+    void Manager::NoteNewbieTownRefusal(Player* player, Hub const& hub, char const* reason)
+    {
+        if (!player)
+            return;
+
+        uint32 const now = GameTimeSeconds();
+        uint32 const guidLow = player->GetGUID().GetCounter();
+        auto known = _newbieTownNotified.find(guidLow);
+        if (known != _newbieTownNotified.end() && now < known->second)
+            return;
+        if (_newbieTownNotified.size() > 4096)
+            _newbieTownNotified.clear();
+        _newbieTownNotified[guidLow] = now + _newbieTownNoticeSeconds;
+
+#ifdef LIFE_COA_WORLD
+        CoaWorld::LogEvent("villagelevel", player->GetName(),
+            Acore::StringFormat("level {} {} the newbie town {} (zone {}, area {})", uint32(player->GetLevel()), reason,
+                hub.Name, player->GetZoneId(), player->GetAreaId()));
+#else
+        (void)hub;
+        (void)reason;
+#endif
+    }
+
     std::vector<BotCandidate> Manager::LoadCandidates(Hub const& hub, bool applyLimit)
     {
         std::vector<BotCandidate> candidates;
         uint32 const now = GameTimeSeconds();
+        bool const newbieTown = _newbieTownRule && IsNewbieTownHub(hub);
         std::vector<uint32> onlineGuids;
         {
             std::shared_lock<std::shared_mutex> playerLock(*HashMapHolder<Player>::GetLock());
@@ -709,6 +767,11 @@ namespace CityLife
                 continue;
             if (!IsCandidate(player))
                 continue;
+            if (newbieTown && player->GetLevel() > _newbieTownMaxLevel)
+            {
+                NoteNewbieTownRefusal(player, hub, "kept out of");
+                continue;
+            }
             bool managed = sCityLifeCustomBotPool.IsManagedBot(guidLow);
             if ((managed && (hub.Custom == CustomRole::None ||
                 !sCityLifeCustomBotPool.IsAssignedTo(guidLow, hub))) ||
@@ -1165,9 +1228,13 @@ namespace CityLife
                 (player->IsFlying() || player->GetTransport() || player->GetVehicle() || player->GetTransGUID() ||
                     player->HasUnitMovementFlag(MOVEMENTFLAG_CAN_FLY | MOVEMENTFLAG_DISABLE_GRAVITY |
                         MOVEMENTFLAG_ONTRANSPORT) || (hub && player->GetMapId() != hub->MapId));
-            if (!hub || !IsResidentUsable(player) || residenceExpired || movementUnavailable)
+            bool const overNewbieLevel = _newbieTownRule && player && hub &&
+                player->GetLevel() > _newbieTownMaxLevel && IsNewbieTownHub(*hub);
+            if (!hub || !IsResidentUsable(player) || residenceExpired || movementUnavailable || overNewbieLevel)
             {
-                if (ReleaseResident(*resident, residenceExpired && _returnBots))
+                if (overNewbieLevel && hub)
+                    NoteNewbieTownRefusal(player, *hub, "released from");
+                if (ReleaseResident(*resident, (residenceExpired || overNewbieLevel) && _returnBots))
                     resident = _residents.erase(resident);
                 else
                     ++resident;

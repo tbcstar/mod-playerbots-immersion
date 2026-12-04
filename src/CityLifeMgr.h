@@ -148,6 +148,15 @@ namespace CityLife
         std::unordered_set<std::string> _staticServiceCategories;
         std::string _nonCombatStrategies = "+stay,-follow,-passive,-grind,-rpg,-travel,-duel,-pvp";
 
+        // Newbie towns: no resident above the starting band, whatever the hub's own level window says.
+        bool IsNewbieTownHub(Hub const& hub) const;
+        void NoteNewbieTownRefusal(Player* player, Hub const& hub, char const* reason);
+        bool _newbieTownRule = true;
+        uint8 _newbieTownMaxLevel = 10;
+        uint32 _newbieTownNoticeSeconds = 300;
+        mutable std::unordered_map<uint32, uint8> _newbieTownHubCache;  // 1 = newbie town, 2 = not one
+        std::unordered_map<uint32, uint32> _newbieTownNotified;
+
         std::vector<Hub> _hubs;
         std::vector<Resident> _residents;
         std::unordered_map<uint32, bool> _botAccountCache;
