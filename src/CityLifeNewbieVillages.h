@@ -126,6 +126,28 @@ namespace CityLife::NewbieVillages
         }
         return false;
     }
+
+    // Where an over-levelled newbie-town resident is sent when it has to leave: the nearest capital on its map,
+    // or the first capital of the world when its map has none.
+    inline CityPoint const* NearestCity(std::uint32_t mapId, float x, float y)
+    {
+        CityPoint const* best = nullptr;
+        float bestDistance = 0.0f;
+        for (CityPoint const& city : CITY_POINTS)
+        {
+            if (city.mapId != mapId)
+                continue;
+            float const dx = x - city.x;
+            float const dy = y - city.y;
+            float const distance = dx * dx + dy * dy;
+            if (!best || distance < bestDistance)
+            {
+                best = &city;
+                bestDistance = distance;
+            }
+        }
+        return best ? best : &CITY_POINTS[0];
+    }
 }
 
 #endif

@@ -44,6 +44,7 @@
 #include "WorldSessionMgr.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cmath>
 #include <ctime>
@@ -65,6 +66,10 @@ namespace
     constexpr uint8 MovementRetryLimit = 3;
     constexpr float GroundLayerTolerance = 3.0f;
     constexpr float DestinationTolerance = 1.0f;
+
+    // Test servers without generated MMAPs cannot answer a navmesh query at all, and every city placement would
+    // fail. The switch exists only so such a server can still place residents; it defaults to the safe check.
+    std::atomic<bool> RequireNavMesh{true};
 
     /// Stable per bot, so the same residents walk and the same hurry every time.
     bool Walks(uint32 guidLow, uint32 percent)
@@ -120,19 +125,22 @@ namespace
             return false;
 
         // Missing MMAPs must not turn city movement into a straight-line shortcut.
-        dtNavMeshQuery const* query = map->GetMapCollisionData().GetMMapData().GetNavMeshQuery();
-        if (!query)
-            return false;
-        dtQueryFilter filter;
-        filter.setIncludeFlags(NAV_GROUND);
-        float const point[3] = {y, ground, x};
-        float const extents[3] = {DestinationTolerance, DestinationTolerance, DestinationTolerance};
-        float nearest[3] = {};
-        dtPolyRef polygon = 0;
-        if (dtStatusFailed(query->findNearestPoly(point, extents, &filter, &polygon, nearest)) || !polygon ||
-            std::hypot(nearest[0] - y, nearest[2] - x) > DestinationTolerance ||
-            std::abs(nearest[1] - ground) > DestinationTolerance)
-            return false;
+        if (RequireNavMesh)
+        {
+            dtNavMeshQuery const* query = map->GetMapCollisionData().GetMMapData().GetNavMeshQuery();
+            if (!query)
+                return false;
+            dtQueryFilter filter;
+            filter.setIncludeFlags(NAV_GROUND);
+            float const point[3] = {y, ground, x};
+            float const extents[3] = {DestinationTolerance, DestinationTolerance, DestinationTolerance};
+            float nearest[3] = {};
+            dtPolyRef polygon = 0;
+            if (dtStatusFailed(query->findNearestPoly(point, extents, &filter, &polygon, nearest)) || !polygon ||
+                std::hypot(nearest[0] - y, nearest[2] - x) > DestinationTolerance ||
+                std::abs(nearest[1] - ground) > DestinationTolerance)
+                return false;
+        }
         z = ground;
         return true;
     }
@@ -300,6 +308,7 @@ namespace CityLife
         _newbieTownNoticeSeconds = sConfigMgr->GetOption<uint32>("CityLife.NewbieTown.NoticeSeconds", 300);
         _newbieTownHubCache.clear();
         _newbieTownNotified.clear();
+        RequireNavMesh = sConfigMgr->GetOption<bool>("CityLife.RequireNavMesh", true);
         _respectPlayerbotActivity = sConfigMgr->GetOption<bool>("CityLife.Bots.RespectPlayerbotActivity", false);
         _returnBots = sConfigMgr->GetOption<bool>("CityLife.Bots.ReturnWhenReleased", true);
         _maxTotalPopulation = std::clamp<uint32>(
@@ -1235,7 +1244,19 @@ namespace CityLife
                 if (overNewbieLevel && hub)
                     NoteNewbieTownRefusal(player, *hub, "released from");
                 if (ReleaseResident(*resident, (residenceExpired || overNewbieLevel) && _returnBots))
+                {
+                    // Returning home can put the over-levelled bot down the street when it lives in the village,
+                    // so a newbie-town eviction ends in the nearest capital instead of back in the town.
+                    if (overNewbieLevel && player)
+                    {
+                        NewbieVillages::CityPoint const* city = NewbieVillages::NearestCity(
+                            player->GetMapId(), player->GetPositionX(), player->GetPositionY());
+                        float z = player->GetPositionZ();
+                        if (city && ResolveGround(player, city->mapId, city->x, city->y, z))
+                            TeleportBot(player, city->mapId, city->x, city->y, z, player->GetOrientation());
+                    }
                     resident = _residents.erase(resident);
+                }
                 else
                     ++resident;
             }

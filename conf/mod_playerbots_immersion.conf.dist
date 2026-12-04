@@ -53,6 +53,10 @@ CityLife.StartupDelaySeconds = 90
 # 人口/行为管理器的间隔。数值越小反应越快，但更吃 CPU。
 CityLife.TickSeconds = 10
 
+# 选停留点时校验导航网格（mmaps）。没有生成 mmaps 的测试服会因为找不到导航多边形而一个居民也放不下；
+# 只有在这样的测试服上才设为 0 跳过该步校验，正式服保持 1。
+CityLife.RequireNavMesh = 1
+
 # 新手村城镇：起始区域（含 CoA 自定义区域 10138/10139/10140/10143/10144/10146/10197）里的据点只收
 # 等级不高于 MaxLevel 的居民（默认 20：超过 20 级不进新手村城镇）。比这更高的机器人不会被选进 Brill、Razor Hill、Goldshire 这类城镇，
 # 已经在里面的会在下一次 tick 被释放回原处；主城、LFG 补位和战场补位不受影响。

@@ -14,6 +14,11 @@
 #include "LifeBotReservation.h"
 #include "CoaChatBridge.h"
 
+#if __has_include("CoaCityLifeBridge.h")
+#include "CoaCityLifeBridge.h"
+#define LIFE_CITY_LIFE_BRIDGE 1
+#endif
+
 #include "Chat.h"
 #include "CommandScript.h"
 #include "Player.h"
@@ -57,6 +62,11 @@ public:
         CoaChatBridge::Personas().push_back([](Player* player) { return sCityLifeMgr.DescribeResident(player); });
         // Residents keep their place in a conversation instead of following the person around the city.
         CoaChatBridge::Anchors().push_back([](Player* player) { return sCityLifeMgr.IsResident(player); });
+
+#ifdef LIFE_CITY_LIFE_BRIDGE
+        // CoA World asks this module whether a bot it would move out of a starting area is one of our residents.
+        CoaCityLife::SetResidentQuery([](Player* player) { return player && sCityLifeMgr.IsResident(player); });
+#endif
     }
 
     void OnUpdate(uint32 diff) override
