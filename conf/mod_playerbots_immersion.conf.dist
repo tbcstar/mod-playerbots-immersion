@@ -72,7 +72,7 @@ CityLife.NewbieTown.NoticeSeconds = 300
 # 从 mod-playerbots 读取随机机器人的账号前缀与登录延迟。
 CityLife.Bots.UsePlayerbotConfig = 1
 
-# "auto" 使用 Playerbots.RandomBotAccountPrefix。
+# "auto" 使用 mod-playerbots 的 AiPlayerbot.RandomBotAccountPrefix（与工厂创建账号时读取的是同一个键）。
 CityLife.Bots.AccountPrefix = "auto"
 
 # 可选的账号 ID 范围。0/0 表示不按范围过滤。
@@ -461,7 +461,7 @@ PvPLife.TickSeconds = 20
 # 尽量从 mod-playerbots 读取随机机器人账号前缀。
 PvPLife.Bots.UsePlayerbotConfig = 1
 
-# "auto" = 用 mod-playerbots 的前缀；只在确有需要时写死前缀。
+# "auto" = 用 mod-playerbots 的 AiPlayerbot.RandomBotAccountPrefix；只在确有需要时写死前缀。
 PvPLife.Bots.AccountPrefix = "auto"
 
 # 可选的账号 ID 范围。0/0 表示不按范围过滤。

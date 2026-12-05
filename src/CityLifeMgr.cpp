@@ -11,6 +11,7 @@
 #include "CityLifeCustomSocial.h"
 #include "CityLifeHumanBehavior.h"
 #include "CityLifeNewbieVillages.h"
+#include "Bot/CoaBotAccountGuard.h"
 #include "LifeBotReservation.h"
 #include "CoaWorldShield.h"
 #include "CoaChatBridge.h"
@@ -413,9 +414,10 @@ namespace CityLife
         if (!_usePlayerbotConfig)
             return;
 
-        std::string configuredPrefix = sConfigMgr->GetOption<std::string>(
-            "Playerbots.RandomBotAccountPrefix", "rndbot");
-        uint32 loginDelay = sConfigMgr->GetOption<uint32>("Playerbots.DisabledWithoutRealPlayerLoginDelay", 30);
+        // One source for the prefix: the guard reads AiPlayerbot.RandomBotAccountPrefix and falls back to "rndbot"
+        // exactly like RandomPlayerbotFactory, so "auto" always matches the accounts the factory created.
+        std::string configuredPrefix = CoaBotAccountGuard::Prefix();
+        uint32 loginDelay = sConfigMgr->GetOption<uint32>("AiPlayerbot.DisabledWithoutRealPlayerLoginDelay", 30);
         std::string prefix = Lower(_botAccountPrefix);
         if (prefix.empty() || prefix == "auto" || prefix == "playerbot" || prefix == "playerbots")
             _botAccountPrefix = configuredPrefix;

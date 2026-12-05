@@ -6,6 +6,7 @@
 
 #include "PvPLifeMgr.h"
 
+#include "Bot/CoaBotAccountGuard.h"
 #include "LifeBotReservation.h"
 #include "CoaWorldShield.h"
 
@@ -267,8 +268,10 @@ namespace PvPLife
         if (!_usePlayerbotConfig)
             return;
 
-        std::string configuredPrefix = sConfigMgr->GetOption<std::string>("Playerbots.RandomBotAccountPrefix", "rndbot");
-        uint32 loginDelay = sConfigMgr->GetOption<uint32>("Playerbots.DisabledWithoutRealPlayerLoginDelay", 30);
+        // One source for the prefix: the guard reads AiPlayerbot.RandomBotAccountPrefix and falls back to "rndbot"
+        // exactly like RandomPlayerbotFactory, so "auto" always matches the accounts the factory created.
+        std::string configuredPrefix = CoaBotAccountGuard::Prefix();
+        uint32 loginDelay = sConfigMgr->GetOption<uint32>("AiPlayerbot.DisabledWithoutRealPlayerLoginDelay", 30);
         std::string lowered = Lower(_botAccountPrefix);
         if (lowered.empty() || lowered == "auto" || lowered == "playerbot" || lowered == "playerbots")
             _botAccountPrefix = configuredPrefix;
